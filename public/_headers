@@ -21,3 +21,6 @@
 
 /manifest.webmanifest
   Cache-Control: no-cache
+
+/generator/manifest.webmanifest
+  Cache-Control: no-cache

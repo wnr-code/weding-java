@@ -43,7 +43,7 @@ test('generator tamu tersedia offline dengan parser Excel lokal dan input lokal 
   assert.notEqual(manifest.id, mainManifest.id);
   assert.match(manifest.name, /Generator Undangan Tamu Pribadi/);
   assert.match(script, /XLSX\.writeFile/);
-  assert.match(page, /rel="manifest" href="\/generator\/manifest\.webmanifest"/);
+  assert.match(page, /rel="manifest" href="\/generator\/manifest\.webmanifest\?v=generator-pwa-2"/);
   const xlsxSource = await read('assets/js/vendor/xlsx.full.min.js').then(String);
   const context = { console, window: null };
   context.window = context;
@@ -70,7 +70,7 @@ test('service worker menampilkan fallback saat offline tanpa menyentuh API', asy
     URL, Response,
     self: { location: { origin }, addEventListener: (name, fn) => { handlers[name] = fn; } },
     fetch: async () => { if (!online) throw new Error('offline'); return new Response('live'); },
-    caches: { open: async (key) => ({ match: async (path) => path === '/offline.html' ? offline : key === 'undangan-generator-offline-8' && path === '/generator/' ? generatorOffline : null }) },
+    caches: { open: async (key) => ({ match: async (path) => path === '/offline.html' ? offline : key === 'undangan-generator-offline-9' && path === '/generator/' ? generatorOffline : null }) },
   });
   function request(path, method = 'GET', mode = 'navigate') {
     let response;

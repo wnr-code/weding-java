@@ -53,6 +53,7 @@ test("jadwal mendekati waktu kirim satu push tepat waktu dan mencegah duplikat",
   assert.deepEqual(await sendDueReminders(env, new Date(target.getTime() + 60000)), { sent: 1 });
   assert.equal(sent.length, 1);
   assert.equal(sent[0].url, endpoint);
+  assert.equal(sent[0].init.headers.urgency, "high");
   assert.deepEqual(await sendDueReminders(env, new Date(target.getTime() + 120000)), { sent: 0 });
   assert.equal(sent.length, 1, "the same device and schedule must not receive a duplicate");
 });
@@ -95,6 +96,7 @@ test("test push membentuk Web Push terenkripsi dan mengembalikan sukses", async 
   assert.match(outgoing[0].init.headers.authorization, /vapid/);
   assert.equal(outgoing[0].init.body.byteLength, 4096);
   assert.equal(outgoing[0].init.headers["content-encoding"], "aes128gcm");
+  assert.equal(outgoing[0].init.headers.urgency, "high");
 });
 
 test("subscription accepts only same-origin requests and trusted push services", async () => {

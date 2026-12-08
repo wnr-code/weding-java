@@ -59,7 +59,7 @@ export async function sendTestReminder(request, env, json, cors, now = new Date(
   await env.javar.prepare("INSERT INTO push_test_cooldowns(endpoint,sent_at) VALUES(?,?) ON CONFLICT(endpoint) DO UPDATE SET sent_at=excluded.sent_at").bind(endpoint, now.toISOString()).run();
   try {
     const vapid = { subject: env.VAPID_SUBJECT || "mailto:admin@wedding.cgs.my.id", publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY };
-    const init = await buildPushPayload({ data: jsonBody("Tes pengingat Ja’far & Iklimah", "Ini percobaan pengingat pernikahan Ja’far dan Iklimah. Pengingat acara akan dikirim sesuai jadwal.", "test", { tag: `wedding-reminder-test-${now.getTime()}`, renotify: true, data: { requestId } }), options: { ttl: 60 } }, { endpoint: subscription.endpoint, expirationTime: null, keys: { p256dh: subscription.p256dh, auth: subscription.auth } }, vapid);
+    const init = await buildPushPayload({ data: jsonBody("Tes pengingat Ja’far & Iklimah", "Ini percobaan pengingat pernikahan Ja’far dan Iklimah. Pengingat acara akan dikirim sesuai jadwal.", "test", { tag: `wedding-reminder-test-${now.getTime()}`, renotify: true, data: { requestId } }), options: { ttl: 60, urgency: "high" } }, { endpoint: subscription.endpoint, expirationTime: null, keys: { p256dh: subscription.p256dh, auth: subscription.auth } }, vapid);
     const response = await fetch(subscription.endpoint, init);
     if (response.status === 404 || response.status === 410) {
       await env.javar.prepare("DELETE FROM push_subscriptions WHERE endpoint=?").bind(endpoint).run();
@@ -87,7 +87,7 @@ export async function sendDueReminders(env, now = new Date()) {
       const exists = await env.javar.prepare("SELECT 1 AS sent FROM push_reminder_deliveries WHERE endpoint=? AND reminder_key=?").bind(sub.endpoint, reminder.key).first();
       if (exists) continue;
       try {
-        const init = await buildPushPayload({ data: jsonBody(reminder.title, reminder.body, reminder.key), options: { ttl: 86400 } }, { endpoint: sub.endpoint, expirationTime: null, keys: { p256dh: sub.p256dh, auth: sub.auth } }, { subject: env.VAPID_SUBJECT || "mailto:admin@wedding.cgs.my.id", publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY });
+        const init = await buildPushPayload({ data: jsonBody(reminder.title, reminder.body, reminder.key), options: { ttl: 86400, urgency: "high" } }, { endpoint: sub.endpoint, expirationTime: null, keys: { p256dh: sub.p256dh, auth: sub.auth } }, { subject: env.VAPID_SUBJECT || "mailto:admin@wedding.cgs.my.id", publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY });
         const response = await fetch(sub.endpoint, init);
         if (response.status === 404 || response.status === 410) {
           await env.javar.prepare("DELETE FROM push_subscriptions WHERE endpoint=?").bind(sub.endpoint).run();

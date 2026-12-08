@@ -95,7 +95,28 @@
       const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'secondary'; copy.textContent = 'Salin';
       copy.addEventListener('click', async () => { await copyText(record.message, copy); });
       const text = document.createElement('pre'); text.textContent = record.message;
-      head.append(name, copy); card.append(head, text); li.append(card); list.append(li);
+      const actions = document.createElement('div'); actions.className = 'result-card__actions';
+      const linkButton = (label, href) => {
+        const a = document.createElement('a'); a.className = 'secondary'; a.textContent = label;
+        a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        return a;
+      };
+      const personalText = record.message.slice(0, record.message.lastIndexOf(`\\n\\n${record.url}`)).trim();
+      actions.append(
+        linkButton('WhatsApp', `https://wa.me/?text=${encodeURIComponent(record.message)}`),
+        linkButton('Facebook', `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(record.url)}`),
+        linkButton('Telegram', `https://t.me/share/url?url=${encodeURIComponent(record.url)}&text=${encodeURIComponent(personalText)}`),
+      );
+      const share = document.createElement('button'); share.type = 'button'; share.className = 'secondary'; share.textContent = 'Bagikan…';
+      share.addEventListener('click', async () => {
+        if (navigator.share) {
+          try { await navigator.share({ title: 'Undangan Ja’far & Iklimah', text: personalText, url: record.url }); return; }
+          catch (e) { if (e.name === 'AbortError') return; }
+        }
+        await copyText(record.message, share);
+      });
+      actions.append(share);
+      head.append(name, copy); card.append(head, text, actions); li.append(card); list.append(li);
     }
     $('#result-count').textContent = `${records.length} pesan siap`;
     resultsEl.hidden = false;

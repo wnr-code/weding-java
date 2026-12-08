@@ -1,12 +1,12 @@
 // Cache hanya layar offline. Jangan menyimpan tautan personal atau respons API.
 const CACHE = 'undangan-pwa-offline-2';
-const GENERATOR_CACHE = 'undangan-generator-offline-1';
+const GENERATOR_CACHE = 'undangan-generator-offline-2';
 const OFFLINE = '/offline.html';
 const GENERATOR = '/generator/';
 const GENERATOR_FILES = [
   GENERATOR,
-  '/assets/css/generator.css?v=generator-1',
-  '/assets/js/generator.js?v=generator-1',
+  '/assets/css/generator.css?v=generator-2',
+  '/assets/js/generator.js?v=generator-2',
   '/assets/js/vendor/xlsx.full.min.js',
   '/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2',
   '/assets/fonts/cormorant-garamond-latin-600-normal.woff2',

@@ -40,7 +40,7 @@ test('service worker menampilkan fallback saat offline tanpa menyentuh API', asy
     URL, Response,
     self: { location: { origin }, addEventListener: (name, fn) => { handlers[name] = fn; } },
     fetch: async () => { if (!online) throw new Error('offline'); return new Response('live'); },
-    caches: { open: async (key) => ({ match: async (path) => path === '/offline.html' ? offline : key === 'undangan-generator-offline-1' && path === '/generator/' ? generatorOffline : null }) },
+    caches: { open: async (key) => ({ match: async (path) => path === '/offline.html' ? offline : key === 'undangan-generator-offline-2' && path === '/generator/' ? generatorOffline : null }) },
   });
   function request(path, method = 'GET', mode = 'navigate') {
     let response;

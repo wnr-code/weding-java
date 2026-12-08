@@ -57,7 +57,7 @@ export async function sendTestReminder(request, env, json, cors, now = new Date(
   await env.javar.prepare("INSERT INTO push_test_cooldowns(endpoint,sent_at) VALUES(?,?) ON CONFLICT(endpoint) DO UPDATE SET sent_at=excluded.sent_at").bind(endpoint, now.toISOString()).run();
   try {
     const vapid = { subject: env.VAPID_SUBJECT || "mailto:admin@wedding.cgs.my.id", publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY };
-    const init = await buildPushPayload({ data: jsonBody("Tes pengingat Wedding CGS", "Notifikasi percobaan berhasil sampai. Pengingat acara akan dikirim sesuai jadwal.", "test"), options: { ttl: 60 } }, { endpoint: subscription.endpoint, expirationTime: null, keys: { p256dh: subscription.p256dh, auth: subscription.auth } }, vapid);
+    const init = await buildPushPayload({ data: jsonBody("Tes pengingat Ja’far & Iklimah", "Ini percobaan pengingat pernikahan Ja’far dan Iklimah. Pengingat acara akan dikirim sesuai jadwal.", "test"), options: { ttl: 60 } }, { endpoint: subscription.endpoint, expirationTime: null, keys: { p256dh: subscription.p256dh, auth: subscription.auth } }, vapid);
     const response = await fetch(subscription.endpoint, init);
     if (response.status === 404 || response.status === 410) {
       await env.javar.prepare("DELETE FROM push_subscriptions WHERE endpoint=?").bind(endpoint).run();

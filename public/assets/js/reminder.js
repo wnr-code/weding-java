@@ -1,13 +1,14 @@
 (() => {
   const button = document.querySelector('#reminder-toggle');
   const testButton = document.querySelector('#reminder-test');
+  const testPanel = document.querySelector('#reminder-test-panel');
   const dialog = document.querySelector('#reminder-dialog');
   const status = document.querySelector('#reminder-status');
   document.querySelector('#reminder-float')?.addEventListener('click', () => dialog.showModal());
   document.querySelector('#reminder-close')?.addEventListener('click', () => dialog.close());
   document.querySelector('#reminder-voice-preview')?.addEventListener('click', () => {
     const preview = new Audio('/assets/audio/reminder-test.mp3');
-    preview.play().catch(() => setStatus('Audio contoh belum bisa diputar. Pastikan suara HP tidak dalam mode senyap.'));
+    preview.play().catch(() => setStatus('Contoh narasi belum bisa diputar. Pastikan volume media HP aktif.'));
   });
   dialog?.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
   const voiceToggle = document.querySelector('#reminder-voice');
@@ -27,7 +28,7 @@
     try {
       const sub = await loadSubscription();
       button.textContent = sub ? 'Matikan pengingat' : 'Aktifkan pengingat';
-      testButton.hidden = !sub;
+      testPanel.hidden = !sub;
       if (sub) setStatus('Pengingat aktif. Jadwal berikutnya mengikuti hitung mundur acara; kirim tes untuk mencoba notifikasi sekarang.');
       else {
         const keyResponse = await fetch('/api/reminders/key');
@@ -104,7 +105,7 @@
     const allowed = ['h-7', 'h-3', 'h-1', 'hari-h', 'h-2-jam', 'h-30-menit', 'test'];
     const key = event.data.key === 'probe' ? 'test' : (allowed.includes(event.data.key) ? event.data.key : 'h-1');
     const voice = new Audio(`/assets/audio/reminder-${key}.mp3`);
-    voice.play().catch(() => setStatus('Notifikasi masuk. Jika audio otomatis diblokir, ketuk Dengarkan contoh Voice di pengingat.'));
+    voice.play().catch(() => setStatus('Notifikasi masuk. Jika audio otomatis diblokir, ketuk Dengarkan contoh narasi.'));
   });
   update();
 })();

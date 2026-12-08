@@ -1,5 +1,5 @@
 // Cache hanya layar offline. Jangan menyimpan tautan personal atau respons API.
-const CACHE = 'undangan-pwa-offline-3';
+const CACHE = 'undangan-pwa-offline-4';
 const GENERATOR_CACHE = 'undangan-generator-offline-15';
 const OFFLINE = '/offline.html';
 const REMINDER_AUDIO = [

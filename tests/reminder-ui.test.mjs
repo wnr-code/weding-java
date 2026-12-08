@@ -22,6 +22,7 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(page, /1\. Izin situs/);
   assert.match(page, /2\. Izin Android/);
   assert.match(page, /3\. Coba lagi/);
+  assert.match(js, /Anda akan menerima pengingat menjelang acara\. Ja'far Shiddik & Iklimah Adawiyah\./);
   assert.match(js, /api\/reminders\/test/);
   assert.match(reminders, /Tes pengingat Ja’far & Iklimah/);
   assert.match(js, /reminder-test-pengantin\.mp3/);

@@ -33,7 +33,7 @@
       else {
         const keyResponse = await fetch('/api/reminders/key');
         if (!keyResponse.ok) { button.disabled = true; setStatus('Pengingat otomatis sedang disiapkan dan belum bisa diaktifkan.'); }
-        else setStatus('Anda akan menerima enam pengingat menjelang acara. Anda bisa berhenti kapan saja.');
+        else setStatus("Anda akan menerima pengingat menjelang acara. Ja'far Shiddik & Iklimah Adawiyah.");
       }
     } catch { button.disabled = true; setStatus('Browser ini atau layanan pengingat belum mendukung notifikasi push.'); }
   }

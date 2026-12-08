@@ -14,11 +14,19 @@
   const status = $('#status');
   const resultsEl = $('#results');
   const installButton = $('#install-app');
+  const installFab = $('#install-fab');
+  const installDismiss = $('#dismiss-install');
   const installHelp = $('#install-help');
   const exampleDialog = $('#example-dialog');
   const bersih = (v) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
   const daftarNama = () => [...new Set(names.value.split(/[\r\n]+/).map(bersih).filter(Boolean))];
   const updateCount = () => { $('#count').textContent = `${daftarNama().length} nama`; };
+  const INSTALL_DISMISSED_KEY = 'weding-java:generator:install-dismissed:v1';
+  try { if (localStorage.getItem(INSTALL_DISMISSED_KEY) === '1') installFab.hidden = true; } catch { /* Tombol tetap bisa disembunyikan untuk sesi ini. */ }
+  installDismiss.addEventListener('click', () => {
+    installFab.hidden = true;
+    try { localStorage.setItem(INSTALL_DISMISSED_KEY, '1'); } catch { /* Tetap sembunyikan sampai halaman dimuat ulang. */ }
+  });
   let installPrompt = window.__generatorInstallPrompt || null;
   let records = [];
   let currentPage = 0;

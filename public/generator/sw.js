@@ -1,5 +1,5 @@
 // Service worker khusus aplikasi Generator Tamu; scope-nya tidak mencakup undangan utama.
-const CACHE = 'generator-tamu-offline-2';
+const CACHE = 'generator-tamu-offline-3';
 const PAGE = '/generator/';
 const FILES = [
   PAGE,
@@ -7,7 +7,7 @@ const FILES = [
   '/assets/img/pwa/ornamen-192.png',
   '/assets/img/pwa/ornamen-512.png',
   '/assets/css/generator.css?v=generator-10',
-  '/assets/js/generator.js?v=generator-9',
+  '/assets/js/generator.js?v=generator-10',
   '/assets/js/vendor/xlsx.full.min.js',
   '/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2',
   '/assets/fonts/cormorant-garamond-latin-600-normal.woff2',

@@ -24,8 +24,11 @@ test('generator tamu tersedia offline dengan parser Excel lokal dan input lokal 
   assert.match(page, /\.xlsx/);
   assert.match(page, /\.csv/);
   assert.match(page, /register\('\/generator\/sw\.js', \{ scope: '\/generator\/'/);
+  assert.match(page, /class="install-fab"/);
+  assert.match(page, /id="dismiss-install"[^>]*aria-label="Sembunyikan tombol pemasangan"/);
+  assert.match(await read('assets/js/generator.js').then(String), /INSTALL_DISMISSED_KEY/);
   assert.match(page, /class="install-button"/);
-  assert.match(await read('assets/css/generator.css').then(String), /\.install-button\{position:fixed/);
+  assert.match(await read('assets/css/generator.css').then(String), /\.install-fab\{position:fixed/);
   const mainPage = await read('index.html').then(String);
   const wishesPage = await read('ucapan/index.html').then(String);
   assert.doesNotMatch(mainPage, /href="\/generator\//);

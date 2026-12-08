@@ -19,6 +19,8 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Install dependencies
+        run: npm ci
       - name: Tes validasi & API ucapan
         run: node --test tests/*.test.mjs
       - name: Validasi konfigurasi Worker (dry run)

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6efe1" />
+  <meta name="application-name" content="Generator Tamu" />
+  <meta name="apple-mobile-web-app-title" content="Generator Tamu" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Generator Undangan Tamu · Ja’far &amp; Iklimah</title>
+  <meta name="description" content="Buat pesan dan tautan undangan pribadi untuk banyak tamu. Bekerja offline, data diproses di perangkat Anda." />
+  <link rel="icon" href="/assets/img/pwa/ornamen-192.png" type="image/png" />
+  <link rel="manifest" href="/generator/manifest.webmanifest?v=generator-pwa-2" />
+  <link rel="apple-touch-icon" href="/assets/img/pwa/ornamen-192.png" />
+  <script>
+    // Tangkap prompt install sebelum pustaka Excel yang besar selesai dimuat.
+    window.__generatorInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault(); window.__generatorInstallPrompt = event;
+    });
+  </script>
+  <link rel="stylesheet" href="/assets/css/generator.css?v=generator-11" />
+  <script defer src="/assets/js/vendor/xlsx.full.min.js"></script>
+  <script defer src="/assets/js/generator.js?v=generator-11"></script>
+</head>
+<body>
+  <header class="topbar"><a href="/" class="brand" aria-label="Kembali ke undangan"><span class="brand__mark">✿</span><span>Ja’far <i>&amp;</i> Iklimah</span></a><a class="back-link" href="/">Kembali ke undangan <span aria-hidden="true">↗</span></a></header>
+  <main class="wrap">
+    <section class="intro">
+      <span class="eyebrow">Alat pribadi · Tanpa akun</span>
+      <h1>Generator Undangan <em>Tamu</em></h1>
+      <p>Buat pesan personal untuk banyak tamu sekaligus. Daftar nama diproses hanya di perangkat ini—tidak diunggah ke server.</p>
+      <div class="offline-pill"><span></span> Bisa digunakan offline setelah halaman ini terbuka sekali saat online</div>
+      <div id="install-fab" class="install-fab"><button id="install-app" class="install-button" type="button">Pasang Generator Tamu</button><button id="dismiss-install" class="install-dismiss" type="button" aria-label="Sembunyikan tombol pemasangan" title="Sembunyikan">×</button></div>
+      <button class="preview-button" id="preview-example" type="button">Lihat Contoh Hasil di Undangan <span>Aep Saepuloh ↗</span></button>
+      <dialog class="example-preview" id="example-dialog" aria-labelledby="example-title">
+        <div class="example-preview__panel">
+          <header class="example-preview__head"><div><span class="eyebrow">Simulasi tampilan · bukan halaman asli</span><h2 id="example-title">Contoh Undangan Personal</h2></div><button class="example-preview__close" type="button" data-example-close aria-label="Tutup contoh">×</button></header>
+          <article class="invitation-sample">
+            <div class="invitation-sample__orn" aria-hidden="true">✿</div>
+            <p class="invitation-sample__eyebrow">The Wedding Of</p>
+            <h3>Ja’far <span>&amp;</span> Iklimah</h3>
+            <div class="invitation-sample__divider" aria-hidden="true">✦</div>
+            <p class="invitation-sample__date">Minggu, 3 Januari 2027<br /><small>25 Rajab 1448 H</small></p>
+            <div class="invitation-sample__guest"><span>Kepada Yth.</span><strong>Aep Saepuloh</strong><small>Mohon maaf apabila ada kekeliruan penulisan nama.</small></div>
+            <span class="invitation-sample__open">Buka Undangan</span>
+          </article>
+          <p class="example-preview__note">Ini hanya ilustrasi dalam Generator. Tombol contoh tidak membuka undangan utama dan tidak mengubah daftar tamu.</p>
+        </div>
+      </dialog>
+      <dialog id="install-help" class="install-help"><form method="dialog"><button class="install-help__close" aria-label="Tutup">×</button></form><h2>Pasang Generator Tamu</h2><p>Aplikasi ini terpisah dari undangan umum. Di layar utama ponsel, namanya akan tampil sebagai <strong>Generator Tamu</strong> dengan ikon berbeda dari aplikasi undangan Ja’far &amp; Iklimah.</p><p><strong>Android / Chrome:</strong> pilih tombol pasang atau menu ⋮ → <em>Instal aplikasi</em> / <em>Tambahkan ke layar utama</em>. Jika halaman sedang dibuka dari aplikasi undangan utama, buka URL Generator langsung di Chrome dahulu agar Chrome mengambil identitas aplikasi Generator yang terpisah.</p><p><strong>iPhone / Safari:</strong> ketuk ikon Bagikan browser, lalu pilih <em>Tambahkan ke Layar Utama</em>.</p><p>Setelah halaman terbuka saat online dan tersimpan, generator serta fitur impor Excel dapat digunakan offline. File dan nama tetap berada di perangkat Anda.</p></dialog>
+    </section>
+
+    <section class="panel">
+      <div class="step"><span>01</span><div><h2>Masukkan nama tamu</h2><p>Ketik satu nama per baris, atau impor file Excel/CSV.</p></div></div>
+      <label class="field-label" for="names">Daftar nama</label>
+      <textarea id="names" rows="7" placeholder="Bpk Yono &amp; Sekeluarga&#10;Ibu Alia &amp; Ahmad&#10;Deni&#10;Anto&#10;Tino &amp; Santi" spellcheck="false"></textarea>
+      <div class="upload-row"><label class="file-button" for="file">＋ Pilih Excel / CSV</label><input id="file" type="file" accept=".xlsx,.xls,.csv,.txt" /><span id="file-name">Belum ada file dipilih</span></div>
+      <p class="hint">Tulis satu nama atau satu keluarga di setiap baris agar mudah dibaca. Excel: nama tamu di kolom pertama, judul kolom boleh “Nama”. CSV: satu nama per baris. Daftar tersimpan otomatis di perangkat ini sampai Anda menekan reset.</p>
+      <div class="count-row"><span id="count">0 nama</span><button id="clear-names" class="text-button" type="button">Hapus daftar / reset</button></div>
+    </section>
+
+    <section class="panel">
+      <div class="step"><span>02</span><div><h2>Atur pesan</h2><p>Gunakan <code>{nama}</code> agar otomatis diganti nama setiap tamu.</p></div></div>
+      <label class="field-label" for="preset">Gaya pesan</label>
+      <select id="preset"><option value="singkat">Pesan singkat</option><option value="khusus">Tulis pesan sendiri</option></select>
+      <label class="field-label" for="message">Pesan undangan <span class="hint">— ubah teks ini kapan saja</span></label>
+      <textarea id="message" rows="5">Assalamu’alaikum {nama}, kami mengundang Anda ke pernikahan Ja’far &amp; Iklimah pada Minggu, 3 Januari 2027. Kehadiran dan doa restu Anda sangat berarti bagi kami.</textarea>
+      <div class="message-tools"><span class="hint">Tautan personal ditambahkan otomatis.</span><button class="text-button" type="button" id="reset-message">Pulihkan pilihan</button></div>
+    </section>
+
+    <section class="panel result-panel">
+      <div class="step"><span>03</span><div><h2>Hasilkan undangan</h2><p>Salin/bagikan pesan per tamu atau unduh daftar sebagai CSV maupun Excel. Hasil dan tanda tersalin/siap dibagikan tetap tersimpan setelah halaman ditutup; hapus per tamu atau reset daftar untuk menghapusnya.</p></div></div>
+      <button id="generate" class="primary" type="button">Buat Pesan Personal <span aria-hidden="true">→</span></button>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <div id="results" class="results" hidden>
+        <div class="results-head"><strong id="result-count"></strong><div><button id="copy-all" class="secondary" type="button">Salin semua</button><button id="download" class="secondary" type="button">Unduh CSV</button><button id="download-xlsx" class="secondary" type="button">Unduh Excel</button></div></div>
+        <ol id="result-list"></ol>
+        <nav id="result-pages" class="result-pages" aria-label="Halaman hasil" hidden><button id="page-prev" class="secondary" type="button">← Sebelumnya</button><span id="page-label"></span><button id="page-next" class="secondary" type="button">Berikutnya →</button></nav>
+      </div>
+    </section>
+    <footer><a href="/">← Kembali ke undangan utama</a><p>Daftar nama, hasil, dan status salin/bagikan disimpan di perangkat ini sampai dihapus/reset. Data tidak dikirim ke server. Periksa tautan sebelum membagikan.</p><small>Pembaca berkas Excel: SheetJS Community Edition · Apache License 2.0</small></footer>
+  </main>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      addEventListener('load', () => navigator.serviceWorker.register('/generator/sw.js', { scope: '/generator/', updateViaCache: 'none' }).catch(() => {}));
+    }
+  </script>
+</body>
+</html>

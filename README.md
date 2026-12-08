@@ -342,3 +342,15 @@ kasih dan doa). Gunakan `aktif: false` untuk menonaktifkan kategori, lalu deploy
 ulang. Kata dicocokkan utuh tanpa membedakan kapital. Frasa dan kata unik
 menambah skor kategori; pengulangan tidak dihitung. Jika seri, entri paling atas
 menang. Hanya satu balasan ditampilkan per kiriman, dan isinya tidak ditulis ke D1.
+
+## Pengingat acara via Web Push
+
+Pengingat dikirim hanya kepada pengunjung yang menekan **Aktifkan pengingat** dan memberi izin notifikasi. Jadwal saat ini memakai tanggal/waktu acara yang sama dengan `public/assets/js/config.js` (ubah juga `worker/reminders.js` bila tanggal acara berubah): H-7, H-3, H-1, hari-H pukul 05.00, dua jam sebelum akad, dan 30 menit sebelum akad (WIB). Push biasa akan tampil saat halaman tertutup; Voice/TTS dibacakan hanya jika halaman sedang terbuka dan opsi Voice dipilih.
+
+Sebelum tombol opt-in aktif di production, buat pasangan kunci VAPID sekali dan simpan di Cloudflare Worker sebagai Secrets (bukan di Git):
+
+1. Jalankan `node scripts/generate-vapid-keys.mjs` secara lokal.
+2. Di Cloudflare Dashboard → Workers & Pages → `weding-java` → Settings → Variables and Secrets, tambahkan `VAPID_PUBLIC_KEY` dan `VAPID_PRIVATE_KEY`, keduanya bertipe **Secret**. Jangan kirim private key ke chat atau commit ke repo.
+3. Deploy Worker setelah secrets tersedia. Jadwal Cron Worker (`*/5 * * * *`) mengirim pengingat; migration D1 menyimpan subscription dan deduplikasi pengiriman.
+
+Pengguna mematikan push dengan tombol yang sama. Unsubscribe menghapus subscription dari D1. Dialog Pengingat memiliki tombol tes untuk memeriksa push segera (dibatasi satu kali per menit per perangkat). Rekaman voice Indonesia diputar hanya saat halaman undangan terlihat dan Voice diaktifkan; pengingat saat aplikasi tertutup memakai suara notifikasi Android. Daftar perangkat yang telah opt-in tetap tersimpan sampai berhenti berlangganan atau push endpoint dinyatakan sudah tidak aktif.

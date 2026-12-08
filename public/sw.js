@@ -2,6 +2,7 @@
 const CACHE = 'undangan-pwa-offline-5';
 const GENERATOR_CACHE = 'undangan-generator-offline-15';
 const OFFLINE = '/offline.html';
+const NOTIFICATION_IMAGE = '/assets/img/pratinjau-mempelai-baru.jpg';
 const REMINDER_AUDIO = [
   '/assets/audio/reminder-h-7.mp3', '/assets/audio/reminder-h-3.mp3',
   '/assets/audio/reminder-h-1.mp3', '/assets/audio/reminder-hari-h.mp3',
@@ -22,7 +23,7 @@ const GENERATOR_FILES = [
 ];
 self.addEventListener('install', (event) => {
   event.waitUntil(Promise.all([
-    caches.open(CACHE).then((cache) => cache.addAll([new Request(OFFLINE, { cache: 'reload' }), ...REMINDER_AUDIO])),
+    caches.open(CACHE).then((cache) => cache.addAll([new Request(OFFLINE, { cache: 'reload' }), NOTIFICATION_IMAGE, ...REMINDER_AUDIO])),
     caches.open(GENERATOR_CACHE).then((cache) => cache.addAll(GENERATOR_FILES)),
   ]).then(() => self.skipWaiting()));
 });
@@ -38,7 +39,7 @@ self.addEventListener('push', (event) => {
   try { payload = event.data?.json() || {}; } catch { payload = { body: event.data?.text() || '' }; }
   event.waitUntil((async () => {
     const title = payload.title || (probe ? 'Tes koneksi notifikasi' : 'Pengingat Pernikahan');
-    const options = { body: payload.body || (probe ? 'Push tanpa payload berhasil mencapai service worker.' : 'Pengingat acara pernikahan Ja’far & Iklimah.'), icon: '/assets/img/pwa/ukiran-emas-192.png', badge: '/assets/img/pwa/ukiran-emas-192.png', tag: payload.tag || 'wedding-reminder-test', data: payload.data || { url: '/', reminderKey: 'test' }, renotify: payload.renotify === true, requireInteraction: true, silent: false, vibrate: [250, 100, 250] };
+    const options = { body: payload.body || (probe ? 'Push tanpa payload berhasil mencapai service worker.' : 'Pengingat acara pernikahan Ja’far & Iklimah.'), icon: '/assets/img/pwa/ukiran-emas-192.png', badge: '/assets/img/pwa/ukiran-emas-192.png', image: NOTIFICATION_IMAGE, tag: payload.tag || 'wedding-reminder-test', data: payload.data || { url: '/', reminderKey: 'test' }, renotify: payload.renotify === true, requireInteraction: true, silent: false, vibrate: [250, 100, 250] };
     const key = probe ? 'probe' : (payload.data?.reminderKey || 'test');
     const requestId = payload.data?.requestId || null;
     let displayRegistered = false;

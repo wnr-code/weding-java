@@ -60,6 +60,8 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(sw, /client\.postMessage\(\{ type: 'WEDDING_REMINDER'/);
   assert.match(sw, /renotify: payload\.renotify === true/);
   assert.match(sw, /requireInteraction: true, silent: false, vibrate: \[250, 100, 250\]/);
+  assert.match(sw, /image: NOTIFICATION_IMAGE/);
+  assert.match(sw, /NOTIFICATION_IMAGE = '\/assets\/img\/pratinjau-mempelai-baru\.jpg'/);
   assert.match(reminders, /wedding-reminder-test-\$\{now\.getTime\(\)\}/);
 });
 
@@ -94,6 +96,7 @@ test("service worker benar-benar membuat notifikasi push dan mengirim teks tes k
   assert.equal(shown[0].options.body, "Isi pesan tes");
   assert.equal(shown[0].options.tag, "tes-unik");
   assert.equal(shown[0].options.renotify, true);
+  assert.equal(shown[0].options.image, "/assets/img/pratinjau-mempelai-baru.jpg");
   assert.equal(shown[0].options.silent, false);
   assert.deepEqual(Array.from(shown[0].options.vibrate), [250, 100, 250]);
   assert.equal(messages.length, 2);

@@ -6,10 +6,13 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   const page = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
   const js = await readFile(new URL("../public/assets/js/reminder.js", import.meta.url), "utf8");
   const sw = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
-  assert.match(page, /id="reminder-open"/);
+  const css = await readFile(new URL("../public/assets/css/style.css", import.meta.url), "utf8");
+  assert.match(page, /id="reminder-float"/);
+  assert.match(page, /assets\/img\/ikon\/pengingat\.png/);
   assert.match(page, /<dialog class="reminder-dialog"/);
   assert.match(page, /id="reminder-test"[^>]*hidden/);
   assert.doesNotMatch(page, /class="reminder-card/);
+  assert.match(css, /\.reminder-float\{position:fixed/);
   assert.match(js, /api\/reminders\/test/);
   assert.match(js, /tungguKonfirmasiPush/);
   assert.match(sw, /addEventListener\('push'/);

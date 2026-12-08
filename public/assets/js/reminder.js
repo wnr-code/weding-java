@@ -3,7 +3,7 @@
   const testButton = document.querySelector('#reminder-test');
   const dialog = document.querySelector('#reminder-dialog');
   const status = document.querySelector('#reminder-status');
-  document.querySelector('#reminder-open')?.addEventListener('click', () => dialog.showModal());
+  document.querySelector('#reminder-float')?.addEventListener('click', () => dialog.showModal());
   document.querySelector('#reminder-close')?.addEventListener('click', () => dialog.close());
   document.querySelector('#reminder-voice-preview')?.addEventListener('click', () => {
     const preview = new Audio('/assets/audio/reminder-test.mp3');

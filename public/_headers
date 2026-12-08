@@ -11,7 +11,7 @@
   Cache-Control: public, max-age=604800
 
 /assets/css/*
-  Cache-Control: public, max-age=3600, must-revalidate
+  Cache-Control: no-cache, max-age=0, must-revalidate
 
 /assets/js/*
   Cache-Control: public, max-age=3600, must-revalidate

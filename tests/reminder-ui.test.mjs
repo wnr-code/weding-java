@@ -81,6 +81,8 @@ test("pintasan halaman ucapan tersusun dalam panel samping yang dapat ditutup da
   const css = await readFile(new URL("../public/assets/css/style.css", import.meta.url), "utf8");
   const js = await readFile(new URL("../public/assets/js/quick-actions.js", import.meta.url), "utf8");
   assert.match(page, /<aside class="quick-actions"[^>]*aria-label="Pintasan undangan"/);
+  assert.ok(page.includes('<style id="quick-actions-critical">'));
+  assert.ok(page.includes('#quickActions{position:fixed;z-index:90;top:50%'));
   assert.match(page, /id="quickActionsToggle"[^>]*aria-expanded="true"[^>]*aria-controls="quickActionsItems"/);
   for (const id of ["hadiahFloat", "kehadiranFloat", "reminder-float", "bagikanUcapan"]) assert.match(page, new RegExp(`id="${id}"`));
   assert.match(css, /\.page-ucapan #quickActions\{top:50%;right:\.55rem;bottom:auto;left:auto;transform:translateY\(-50%\)\}/);

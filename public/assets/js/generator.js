@@ -1,0 +1,125 @@
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const SAMPLE = `Assalamu’alaikum {nama}, kami mengundang Anda ke pernikahan Ja’far & Iklimah pada Minggu, 3 Januari 2027. Kehadiran dan doa restu Anda sangat berarti bagi kami.`;
+  const CUSTOM_SAMPLE = `Assalamu’alaikum {nama},\n\nDengan hormat, kami mengundang Anda untuk hadir di acara pernikahan Ja’far & Iklimah. Merupakan kebahagiaan bagi kami apabila Anda berkenan hadir dan memberikan doa restu.\n\nMohon maaf apabila ada kekeliruan penulisan nama.`;
+  const URL_DASAR = 'https://wedding.cgs.my.id/jafar&iklimah';
+  const names = $('#names');
+  const message = $('#message');
+  const file = $('#file');
+  const status = $('#status');
+  const resultsEl = $('#results');
+  let records = [];
+  const bersih = (v) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+  const daftarNama = () => [...new Set(names.value.split(/[\r\n]+/).map(bersih).filter(Boolean))];
+  const updateCount = () => { $('#count').textContent = `${daftarNama().length} nama`; };
+
+  names.addEventListener('input', updateCount);
+  $('#clear-names').addEventListener('click', () => { names.value = ''; records = []; $('#file-name').textContent = 'Belum ada file dipilih'; updateCount(); resultsEl.hidden = true; status.textContent = 'Daftar nama dihapus.'; });
+  $('#preset').addEventListener('change', () => {
+    if ($('#preset').value === 'singkat') message.value = SAMPLE;
+    else { message.value = CUSTOM_SAMPLE; message.focus(); }
+    status.textContent = $('#preset').value === 'singkat' ? 'Contoh pesan singkat dipilih.' : 'Silakan sesuaikan pesan Anda.';
+  });
+  message.addEventListener('input', () => { $('#preset').value = 'khusus'; });
+  $('#reset-message').addEventListener('click', () => {
+    message.value = $('#preset').value === 'singkat' ? SAMPLE : CUSTOM_SAMPLE;
+    status.textContent = 'Contoh pesan pilihan dipulihkan.';
+  });
+
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], field = '', quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+        else if (c === '"') quoted = false;
+        else field += c;
+      } else if (c === '"') quoted = true;
+      else if (c === ',' || c === ';' || c === '\t') { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(field); rows.push(row); row = []; field = ''; }
+      else field += c;
+    }
+    row.push(field); rows.push(row);
+    return rows;
+  }
+
+  function importRows(rows) {
+    const nonempty = rows.filter((r) => r.some((v) => bersih(v)));
+    if (!nonempty.length) throw new Error('File tidak berisi nama.');
+    let col = 0;
+    const header = nonempty[0].map((x) => bersih(x).toLowerCase());
+    const found = header.findIndex((x) => ['nama', 'name', 'tamu', 'nama tamu', 'guest'].includes(x));
+    if (found >= 0) { col = found; nonempty.shift(); }
+    const parsed = nonempty.map((r) => bersih(r[col])).filter(Boolean);
+    if (!parsed.length) throw new Error('Kolom nama belum berisi data. Pastikan nama ada di kolom pertama atau kolom bernama “Nama”.');
+    names.value = [...new Set([...daftarNama(), ...parsed])].join('\n');
+    updateCount();
+    resultsEl.hidden = true;
+    status.textContent = `${parsed.length} nama berhasil dimuat. Nama duplikat akan digabung.`;
+  }
+
+  file.addEventListener('change', async () => {
+    const f = file.files?.[0]; if (!f) return;
+    $('#file-name').textContent = f.name;
+    try {
+      const ext = f.name.split('.').pop().toLowerCase();
+      if (ext === 'xlsx' || ext === 'xls') {
+        if (!window.XLSX) throw new Error('Pembaca Excel belum siap. Pastikan halaman sempat dibuka saat online, lalu coba lagi.');
+        const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: false });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        importRows(XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', raw: false }));
+      } else {
+        const text = await f.text();
+        const decoded = text.includes('\uFFFD') ? new TextDecoder('windows-1252').decode(await f.arrayBuffer()) : text;
+        importRows(parseCSV(decoded.replace(/^\uFEFF/, '')));
+      }
+    } catch (e) { status.textContent = e.message || 'File tidak dapat dibaca.'; }
+    file.value = '';
+  });
+
+  function makeRecord(name) {
+    const personal = message.value.replaceAll('{nama}', name).trim();
+    const url = new URL(URL_DASAR);
+    url.searchParams.set('to', name);
+    return { name, url: url.href, message: `${personal}\n\n${url.href}` };
+  }
+  function render() {
+    const list = $('#result-list'); list.replaceChildren();
+    for (const record of records) {
+      const li = document.createElement('li');
+      const card = document.createElement('article'); card.className = 'result-card';
+      const head = document.createElement('div'); head.className = 'result-card__head';
+      const name = document.createElement('strong'); name.textContent = record.name;
+      const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'secondary'; copy.textContent = 'Salin';
+      copy.addEventListener('click', async () => { await copyText(record.message, copy); });
+      const text = document.createElement('pre'); text.textContent = record.message;
+      head.append(name, copy); card.append(head, text); li.append(card); list.append(li);
+    }
+    $('#result-count').textContent = `${records.length} pesan siap`;
+    resultsEl.hidden = false;
+  }
+  $('#generate').addEventListener('click', () => {
+    const all = daftarNama();
+    if (!all.length) { status.textContent = 'Masukkan nama tamu atau unggah file terlebih dahulu.'; resultsEl.hidden = true; return; }
+    if (!message.value.trim()) { status.textContent = 'Isi pesan undangan terlebih dahulu.'; return; }
+    if (all.length > 1000) { status.textContent = 'Maksimal 1.000 tamu per proses agar halaman tetap ringan.'; return; }
+    records = all.map(makeRecord); render(); status.textContent = 'Selesai. Pesan dibuat di perangkat ini saja; tidak ada data yang dikirim.';
+  });
+  async function copyText(text, button) {
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const area = document.createElement('textarea'); area.value = text; area.style.position = 'fixed'; area.style.opacity = '0'; document.body.append(area); area.select();
+      try { document.execCommand('copy'); } finally { area.remove(); }
+    }
+    const old = button.textContent; button.textContent = 'Tersalin ✓'; setTimeout(() => { button.textContent = old; }, 1300);
+  }
+  $('#copy-all').addEventListener('click', () => copyText(records.map((r) => `Kepada: ${r.name}\n${r.message}`).join('\n\n────────────────────\n\n'), $('#copy-all')));
+  $('#download').addEventListener('click', () => {
+    const quote = (x) => `"${String(x).replaceAll('"', '""')}"`;
+    const csv = '\uFEFFNama,Pesan,Tautan\r\n' + records.map((r) => [r.name, r.message, r.url].map(quote).join(',')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'undangan-personal.csv'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  updateCount();
+})();

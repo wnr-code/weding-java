@@ -18,16 +18,29 @@ test('manifest PWA dan ikon cocok, terhubung dari kedua halaman', async () => {
   }
 });
 
+test('generator tamu tersedia offline dengan parser Excel lokal dan input lokal saja', async () => {
+  const page = await read('generator/index.html').then(String);
+  const script = await read('assets/js/generator.js').then(String);
+  assert.match(page, /\.xlsx/);
+  assert.match(page, /\.csv/);
+  assert.match(script, /URL_DASAR/);
+  assert.match(script, /searchParams\.set\('to', name\)/);
+  assert.match(script, /XLSX\.read/);
+  assert.doesNotMatch(script, /fetch\s*\(/);
+  assert.ok((await read('assets/js/vendor/xlsx.full.min.js')).length > 100_000);
+});
+
 test('service worker menampilkan fallback saat offline tanpa menyentuh API', async () => {
   const origin = 'https://wedding.example';
   const handlers = {};
   const offline = new Response('offline');
+  const generatorOffline = new Response('generator-offline');
   let online = true;
   vm.runInNewContext(await read('sw.js').then(String), {
     URL, Response,
     self: { location: { origin }, addEventListener: (name, fn) => { handlers[name] = fn; } },
     fetch: async () => { if (!online) throw new Error('offline'); return new Response('live'); },
-    caches: { open: async () => ({ match: async (path) => path === '/offline.html' ? offline : null }) },
+    caches: { open: async (key) => ({ match: async (path) => path === '/offline.html' ? offline : key === 'undangan-generator-offline-1' && path === '/generator/' ? generatorOffline : null }) },
   });
   function request(path, method = 'GET', mode = 'navigate') {
     let response;
@@ -36,6 +49,7 @@ test('service worker menampilkan fallback saat offline tanpa menyentuh API', asy
   }
   assert.equal(await (await request('/ucapan/')).text(), 'live');
   online = false;
+  assert.equal(await (await request('/generator/')).text(), 'generator-offline');
   assert.equal(await request('/jafar&iklimah?to=Tamu'), offline);
   assert.equal(request('/api/ucapan'), undefined);
   assert.equal(request('/api/ucapan', 'POST', 'cors'), undefined);

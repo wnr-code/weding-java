@@ -95,8 +95,8 @@
       const result = await response.json();
       if (!response.ok) throw new Error(`${result.error || `Push gagal (HTTP ${response.status}).`} ${await tesLokalJikaPushGagal()}`);
       const diterima = await konfirmasiPush;
-      if (diterima) setStatus('Push percobaan sampai ke browser. Periksa notifikasi HP; jika tidak terlihat, cek izin Chrome/Android.');
-      else setStatus('Server menerima satu tes push, tetapi browser belum mengonfirmasi. Tidak ada notifikasi tambahan yang dibuat. Periksa koneksi internet dan izin Chrome/Android.');
+      if (diterima) setStatus('Push diterima browser. Cek panel notifikasi HP.');
+      else setStatus('Server menerima tes, tetapi push belum terkonfirmasi. Buka panduan izin di bawah.');
     } catch (error) { setStatus(error.message || 'Notifikasi percobaan gagal dikirim.'); }
     finally { setTimeout(() => { testButton.disabled = false; }, 60000); }
   });

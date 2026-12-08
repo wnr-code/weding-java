@@ -17,6 +17,11 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(page, /Dengarkan contoh narasi/);
   assert.doesNotMatch(page, /class="reminder-card/);
   assert.match(css, /\.reminder-float\{position:fixed/);
+  assert.match(css, /@keyframes reminderBellRing/);
+  assert.match(page, /<details class="reminder-guide">/);
+  assert.match(page, /1\. Izin situs/);
+  assert.match(page, /2\. Izin Android/);
+  assert.match(page, /3\. Coba lagi/);
   assert.match(js, /api\/reminders\/test/);
   assert.match(reminders, /Tes pengingat Ja’far & Iklimah/);
   assert.match(js, /reminder-test-pengantin\.mp3/);

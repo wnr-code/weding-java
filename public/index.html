@@ -28,7 +28,7 @@
   <link rel="apple-touch-icon" href="/assets/img/pwa/ukiran-emas-192.png" />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/great-vibes-latin-400-normal.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin-400-normal.woff2" crossorigin />
-  <link rel="stylesheet" href="assets/css/style.css?v=ikon-beranda-127" />
+  <link rel="stylesheet" href="assets/css/style.css?v=ikon-beranda-128" />
   <!-- Tandai JS aktif lebih awal agar animasi tidak berkedip saat modul dimuat. -->
   <script>document.documentElement.classList.add("js");</script>
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -309,6 +309,14 @@
               <button class="btn btn--ghost" id="reminder-voice-preview" type="button">Dengarkan contoh narasi</button>
             </div>
             <p id="reminder-status" class="reminder-dialog__status" role="status" aria-live="polite">Notifikasi akan dikirim sesuai jadwal setelah diaktifkan.</p>
+            <details class="reminder-guide">
+              <summary>Jika notifikasi belum terlihat</summary>
+              <ol class="reminder-guide__steps">
+                <li><span class="reminder-guide__art" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 5a7 7 0 0 0-7 7v4c0 2-2 3-2 5h18c0-2-2-3-2-5v-4a7 7 0 0 0-7-7Zm-2 19a2 2 0 0 0 4 0"/><path d="M4 7V4h4M28 7V4h-4"/></svg></span><span><b>1. Izin situs</b><small>Chrome → ikon pengaturan di alamat situs → Izin → Notifikasi → Izinkan.</small></span></li>
+                <li><span class="reminder-guide__art" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 8h20M6 16h20M6 24h20"/><circle cx="12" cy="8" r="3"/><circle cx="21" cy="16" r="3"/><circle cx="14" cy="24" r="3"/></svg></span><span><b>2. Izin Android</b><small>Setelan HP → Aplikasi → Chrome → Notifikasi, pastikan diizinkan.</small></span></li>
+                <li><span class="reminder-guide__art" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="6" width="22" height="20" rx="4"/><path d="M10 12h12M10 17h8M10 22h5"/><circle cx="24" cy="9" r="3"/></svg></span><span><b>3. Coba lagi</b><small>Kembali ke undangan, tekan “Kirim tes”, lalu cek panel notifikasi HP.</small></span></li>
+              </ol>
+            </details>
           </div>
         </dialog>
       </div>
@@ -496,7 +504,7 @@
   </noscript>
 
   <script type="module" src="assets/js/app.js?v=dock-112"></script>
-  <script defer src="/assets/js/reminder.js?v=9"></script>
+  <script defer src="/assets/js/reminder.js?v=10"></script>
   <script type="module" src="/assets/js/footer.js?v=76"></script>
   <script type="module" src="/assets/js/sheets.js"></script>
   <script type="module" src="/assets/js/bagikan.js?v=pesan-117"></script>

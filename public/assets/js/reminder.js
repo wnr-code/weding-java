@@ -37,6 +37,14 @@
       }
     } catch { button.disabled = true; setStatus('Browser ini atau layanan pengingat belum mendukung notifikasi push.'); }
   }
+  async function kirimTesPush(endpoint) {
+    const konfirmasi = tungguKonfirmasiPush(15000);
+    const response = await fetch('/api/reminders/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint }) });
+    let result = {};
+    try { result = await response.json(); } catch { /* Rincian HTTP tetap ditampilkan. */ }
+    if (!response.ok) throw new Error(result.error || `Push tes gagal (HTTP ${response.status}).`);
+    return await konfirmasi;
+  }
   button.addEventListener('click', async () => {
     button.disabled = true;
     try {
@@ -62,7 +70,13 @@
         const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(keyData.publicKey) });
         const response = await fetch('/api/reminders/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subscription: subscription.toJSON() }) });
         if (!response.ok) { await subscription.unsubscribe(); throw new Error('Pendaftaran pengingat gagal. Coba lagi nanti.'); }
-        setStatus('Berhasil aktif. Pengingat akan dikirim ke perangkat ini sesuai jadwal.');
+        setStatus('Izin disetujui dan perangkat terdaftar. Mengirim satu tes notifikasi…');
+        try {
+          const reached = await kirimTesPush(subscription.endpoint);
+          setStatus(reached ? 'Pengingat aktif. Satu notifikasi tes sudah ditampilkan; jadwal berikutnya berjalan otomatis.' : 'Perangkat terdaftar dan server menerima tes, tetapi browser belum mengonfirmasi tampilnya notifikasi. Periksa izin notifikasi Android/Chrome dan setelan Jangan Ganggu.');
+        } catch (testError) {
+          setStatus(`Perangkat terdaftar, tetapi tes push gagal: ${testError.message} Coba tombol tes lagi setelah memeriksa koneksi.`);
+        }
       }
       await update();
     } catch (error) { setStatus(error.message || 'Pengingat belum bisa diaktifkan.'); }

@@ -32,6 +32,25 @@ test('generator tamu tersedia offline dengan parser Excel lokal dan input lokal 
   assert.match(script, /XLSX\.read/);
   assert.doesNotMatch(script, /fetch\s*\(/);
   assert.ok((await read('assets/js/vendor/xlsx.full.min.js')).length > 100_000);
+  const manifest = JSON.parse(await read('generator/manifest.webmanifest'));
+  assert.equal(manifest.start_url, '/generator/');
+  assert.equal(manifest.scope, '/generator/');
+  assert.match(script, /XLSX\.writeFile/);
+  assert.match(page, /rel="manifest" href="\/generator\/manifest\.webmanifest"/);
+  const xlsxSource = await read('assets/js/vendor/xlsx.full.min.js').then(String);
+  const context = { console, window: null };
+  context.window = context;
+  context.globalThis = context;
+  vm.createContext(context);
+  vm.runInContext(xlsxSource, context);
+  const workbookRows = vm.runInContext(`(() => {
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Nama'], ['Ibu Siti']]), 'Undangan');
+    const encoded = XLSX.write(wb, { type: 'base64', bookType: 'xlsx' });
+    const parsed = XLSX.read(encoded, { type: 'base64' });
+    return XLSX.utils.sheet_to_json(parsed.Sheets.Undangan, { header: 1 });
+  })()`, context);
+  assert.deepEqual(JSON.parse(JSON.stringify(workbookRows)), [['Nama'], ['Ibu Siti']]);
 });
 
 test('service worker menampilkan fallback saat offline tanpa menyentuh API', async () => {
@@ -44,7 +63,7 @@ test('service worker menampilkan fallback saat offline tanpa menyentuh API', asy
     URL, Response,
     self: { location: { origin }, addEventListener: (name, fn) => { handlers[name] = fn; } },
     fetch: async () => { if (!online) throw new Error('offline'); return new Response('live'); },
-    caches: { open: async (key) => ({ match: async (path) => path === '/offline.html' ? offline : key === 'undangan-generator-offline-3' && path === '/generator/' ? generatorOffline : null }) },
+    caches: { open: async (key) => ({ match: async (path) => path === '/offline.html' ? offline : key === 'undangan-generator-offline-4' && path === '/generator/' ? generatorOffline : null }) },
   });
   function request(path, method = 'GET', mode = 'navigate') {
     let response;

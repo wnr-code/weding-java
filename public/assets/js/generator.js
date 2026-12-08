@@ -9,7 +9,22 @@
   const file = $('#file');
   const status = $('#status');
   const resultsEl = $('#results');
+  const installButton = $('#install-app');
+  const installHelp = $('#install-help');
+  let installPrompt = null;
   let records = [];
+
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault(); installPrompt = event; installButton.hidden = false;
+  });
+  window.addEventListener('appinstalled', () => { installPrompt = null; installButton.textContent = 'Generator sudah terpasang ✓'; installButton.disabled = true; });
+  installButton.addEventListener('click', async () => {
+    if (!installPrompt) { installHelp.showModal(); return; }
+    installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    if (choice?.outcome === 'accepted') { installButton.textContent = 'Generator sedang dipasang…'; }
+    installPrompt = null;
+  });
   const bersih = (v) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
   const daftarNama = () => [...new Set(names.value.split(/[\r\n]+/).map(bersih).filter(Boolean))];
   const updateCount = () => { $('#count').textContent = `${daftarNama().length} nama`; };
@@ -154,7 +169,16 @@
   $('#download').addEventListener('click', () => {
     const quote = (x) => `"${String(x).replaceAll('"', '""')}"`;
     const csv = '\uFEFFNama,Pesan,Tautan\r\n' + records.map((r) => [r.name, r.message, r.url].map(quote).join(',')).join('\r\n');
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'undangan-personal.csv'; a.click(); URL.revokeObjectURL(a.href);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'undangan-personal.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  $('#download-xlsx').addEventListener('click', () => {
+    if (!records.length || !window.XLSX) { status.textContent = 'Belum ada hasil untuk diunduh sebagai Excel.'; return; }
+    const rows = [['Nama Tamu', 'Pesan Undangan', 'Tautan Personal'], ...records.map((r) => [r.name, r.message, r.url])];
+    const workbook = XLSX.utils.book_new();
+    const sheet = XLSX.utils.aoa_to_sheet(rows);
+    sheet['!cols'] = [{ wch: 28 }, { wch: 64 }, { wch: 52 }];
+    XLSX.utils.book_append_sheet(workbook, sheet, 'Undangan');
+    XLSX.writeFile(workbook, 'undangan-personal.xlsx');
   });
   updateCount();
 })();

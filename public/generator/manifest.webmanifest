@@ -1,0 +1,17 @@
+{
+  "id": "/generator/",
+  "name": "Generator Undangan Tamu · Ja’far & Iklimah",
+  "short_name": "Generator Tamu",
+  "description": "Buat undangan personal untuk banyak tamu, termasuk secara offline.",
+  "lang": "id",
+  "start_url": "/generator/",
+  "scope": "/generator/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#f6efe1",
+  "background_color": "#f6efe1",
+  "icons": [
+    { "src": "/assets/img/pwa/ukiran-emas-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/img/pwa/ukiran-emas-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

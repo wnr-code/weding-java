@@ -36,7 +36,9 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(reminders, /Tunggu 10 detik sebelum mengirim tes lagi/);
   assert.match(reminders, /Tes pengingat Ja’far & Iklimah/);
   assert.match(js, /reminder-test-pengantin\.mp3/);
+  assert.match(js, /event\.data\?\.key === 'test' \|\| !voiceToggle\.checked/);
   assert.match(js, /key === 'test' \? 'reminder-test-pengantin\.mp3'/);
+  assert.match(sw, /self\.skipWaiting\(\)/);
   assert.doesNotMatch(js, /reminder-test\.mp3/);
   assert.doesNotMatch(reminders, /Tes pengingat Wedding CGS/);
   assert.match(js, /tungguKonfirmasiPush/);

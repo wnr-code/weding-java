@@ -24,7 +24,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(Promise.all([
     caches.open(CACHE).then((cache) => cache.addAll([new Request(OFFLINE, { cache: 'reload' }), ...REMINDER_AUDIO])),
     caches.open(GENERATOR_CACHE).then((cache) => cache.addAll(GENERATOR_FILES)),
-  ]));
+  ]).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys().then((keys) => Promise.all(keys

@@ -117,7 +117,7 @@
     finally { setTimeout(() => { testButton.disabled = false; }, 10000); }
   });
   navigator.serviceWorker?.addEventListener('message', (event) => {
-    if (event.data?.type !== 'WEDDING_REMINDER' || event.data?.key === 'probe' || !voiceToggle.checked || document.visibilityState !== 'visible') return;
+    if (event.data?.type !== 'WEDDING_REMINDER' || event.data?.key === 'probe' || event.data?.key === 'test' || !voiceToggle.checked || document.visibilityState !== 'visible') return;
     const allowed = ['h-7', 'h-3', 'h-1', 'hari-h', 'h-2-jam', 'h-30-menit', 'test'];
     const key = event.data.key === 'probe' ? 'test' : (allowed.includes(event.data.key) ? event.data.key : 'h-1');
     const voiceFile = key === 'test' ? 'reminder-test-pengantin.mp3' : `reminder-${key}.mp3`;

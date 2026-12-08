@@ -15,6 +15,7 @@
   const resultsEl = $('#results');
   const installButton = $('#install-app');
   const installHelp = $('#install-help');
+  const exampleDialog = $('#example-dialog');
   const bersih = (v) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
   const daftarNama = () => [...new Set(names.value.split(/[\r\n]+/).map(bersih).filter(Boolean))];
   const updateCount = () => { $('#count').textContent = `${daftarNama().length} nama`; };
@@ -38,6 +39,9 @@
     if (choice?.outcome === 'accepted') { installButton.textContent = 'Generator sedang dipasang…'; }
     installPrompt = null;
   });
+  $('#preview-example').addEventListener('click', () => exampleDialog.showModal());
+  exampleDialog.querySelector('[data-example-close]').addEventListener('click', () => exampleDialog.close());
+  exampleDialog.addEventListener('click', (event) => { if (event.target === exampleDialog) exampleDialog.close(); });
   let saveTimer;
   function simpanNama() {
     clearTimeout(saveTimer);

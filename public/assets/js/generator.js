@@ -92,16 +92,23 @@
       const card = document.createElement('article'); card.className = 'result-card';
       const head = document.createElement('div'); head.className = 'result-card__head';
       const name = document.createElement('strong'); name.textContent = record.name;
+      const badge = document.createElement('span'); badge.className = 'result-card__badge'; badge.textContent = 'Belum dibagikan';
+      const markDone = (kind) => {
+        record.done = kind;
+        badge.textContent = kind === 'copy' ? '✓ Tersalin' : kind === 'shared' ? '✓ Dibagikan' : '✓ Siap dibagikan';
+        badge.classList.add('is-done'); card.classList.add('is-done');
+      };
       const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'secondary'; copy.textContent = 'Salin';
-      copy.addEventListener('click', async () => { await copyText(record.message, copy); });
+      copy.addEventListener('click', async () => { if (await copyText(record.message, copy)) markDone('copy'); });
       const text = document.createElement('pre'); text.textContent = record.message;
       const actions = document.createElement('div'); actions.className = 'result-card__actions';
       const linkButton = (label, href) => {
         const a = document.createElement('a'); a.className = 'secondary'; a.textContent = label;
         a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.addEventListener('click', () => markDone('share-opened'));
         return a;
       };
-      const personalText = record.message.slice(0, record.message.lastIndexOf(`\\n\\n${record.url}`)).trim();
+      const personalText = record.message.slice(0, record.message.lastIndexOf(`\n\n${record.url}`)).trim();
       actions.append(
         linkButton('WhatsApp', `https://wa.me/?text=${encodeURIComponent(record.message)}`),
         linkButton('Facebook', `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(record.url)}`),
@@ -110,13 +117,13 @@
       const share = document.createElement('button'); share.type = 'button'; share.className = 'secondary'; share.textContent = 'Bagikan…';
       share.addEventListener('click', async () => {
         if (navigator.share) {
-          try { await navigator.share({ title: 'Undangan Ja’far & Iklimah', text: personalText, url: record.url }); return; }
+          try { await navigator.share({ title: 'Undangan Ja’far & Iklimah', text: personalText, url: record.url }); markDone('shared'); return; }
           catch (e) { if (e.name === 'AbortError') return; }
         }
-        await copyText(record.message, share);
+        if (await copyText(record.message, share)) markDone('copy');
       });
       actions.append(share);
-      head.append(name, copy); card.append(head, text, actions); li.append(card); list.append(li);
+      head.append(name, badge, copy); card.append(head, text, actions); li.append(card); list.append(li);
     }
     $('#result-count').textContent = `${records.length} pesan siap`;
     resultsEl.hidden = false;
@@ -132,11 +139,18 @@
     try { await navigator.clipboard.writeText(text); }
     catch {
       const area = document.createElement('textarea'); area.value = text; area.style.position = 'fixed'; area.style.opacity = '0'; document.body.append(area); area.select();
-      try { document.execCommand('copy'); } finally { area.remove(); }
+      try { if (!document.execCommand('copy')) throw new Error('Clipboard tidak tersedia'); }
+      catch { status.textContent = 'Salin otomatis tidak tersedia di browser ini.'; return false; }
+      finally { area.remove(); }
     }
     const old = button.textContent; button.textContent = 'Tersalin ✓'; setTimeout(() => { button.textContent = old; }, 1300);
+    return true;
   }
-  $('#copy-all').addEventListener('click', () => copyText(records.map((r) => `Kepada: ${r.name}\n${r.message}`).join('\n\n────────────────────\n\n'), $('#copy-all')));
+  $('#copy-all').addEventListener('click', async () => {
+    const ok = await copyText(records.map((r) => `Kepada: ${r.name}\n${r.message}`).join('\n\n────────────────────\n\n'), $('#copy-all'));
+    if (ok) for (const record of records) record.done = 'copy';
+    if (ok) { document.querySelectorAll('.result-card').forEach((card) => { const badge = card.querySelector('.result-card__badge'); badge.textContent = '✓ Tersalin'; badge.classList.add('is-done'); card.classList.add('is-done'); }); }
+  });
   $('#download').addEventListener('click', () => {
     const quote = (x) => `"${String(x).replaceAll('"', '""')}"`;
     const csv = '\uFEFFNama,Pesan,Tautan\r\n' + records.map((r) => [r.name, r.message, r.url].map(quote).join(',')).join('\r\n');

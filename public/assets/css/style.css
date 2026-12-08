@@ -1697,3 +1697,6 @@ body:not(.page-ucapan) .hadiah-float {
     padding: .1rem;
   }
 }
+
+/* Opt-in pengingat acara dan preferensi Voice */
+.reminder-card{display:grid;gap:.75rem;max-width:620px;margin:1.5rem auto 0;padding:1rem 1.15rem;border:1px solid var(--gold,#b99552);border-radius:18px;background:rgba(255,252,244,.9);text-align:center;box-shadow:0 10px 30px #34271812}.reminder-card h3{margin:0 0 .3rem;font-family:var(--font-heading,serif);font-size:1.25rem}.reminder-card p{margin:.2rem 0;color:var(--muted,#776c5b);font-size:.85rem;line-height:1.55}.reminder-card__voice{display:flex;justify-content:center;align-items:center;gap:.5rem;font-size:.8rem}.reminder-card__voice input{accent-color:#8b682e}.reminder-card__status{min-height:1.2em}

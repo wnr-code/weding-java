@@ -26,6 +26,25 @@ self.addEventListener('activate', (event) => {
       || (key.startsWith('undangan-generator-offline-') && key !== GENERATOR_CACHE))
     .map((key) => caches.delete(key)))).then(() => self.clients.claim()));
 });
+self.addEventListener('push', (event) => {
+  let payload = {};
+  try { payload = event.data?.json() || {}; } catch { payload = { body: event.data?.text() || '' }; }
+  event.waitUntil((async () => {
+    const title = payload.title || 'Pengingat Pernikahan';
+    const options = { body: payload.body || 'Pengingat acara pernikahan Ja’far & Iklimah.', icon: '/assets/img/pwa/ukiran-emas-192.png', badge: '/assets/img/pwa/ukiran-emas-192.png', tag: payload.tag || 'wedding-reminder', data: payload.data || { url: '/' }, renotify: true };
+    await self.registration.showNotification(title, options);
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of clients) client.postMessage({ type: 'WEDDING_REMINDER', title, body: options.body });
+  })());
+});
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || '/', self.location.origin).href;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+    const existing = clients.find((client) => client.url.startsWith(self.location.origin));
+    return existing ? existing.focus() : self.clients.openWindow(target);
+  }));
+});
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);

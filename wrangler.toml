@@ -7,6 +7,9 @@ compatibility_date = "2026-11-20"
 compatibility_flags = ["nodejs_compat"]
 routes = [{ pattern = "wedding.cgs.my.id", custom_domain = true }]
 
+[triggers]
+crons = ["*/5 * * * *"]
+
 # Aset statis undangan (HTML, CSS, JS, gambar, font).
 [assets]
 directory = "./public"

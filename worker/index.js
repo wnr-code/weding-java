@@ -20,6 +20,7 @@ import {
 } from "./ucapan.js";
 
 import { ambilTandaKasih, terimaTrakteer } from "./trakteer.js";
+import { getReminderKey, removeReminderSubscription, saveReminderSubscription, sendDueReminders } from "./reminders.js";
 
 const HEADER_KEAMANAN = {
   "x-content-type-options": "nosniff",
@@ -44,6 +45,9 @@ function galat(pesan, status = 400) {
 }
 
 export default {
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(sendDueReminders(env));
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
 
@@ -72,8 +76,13 @@ export default {
     }
 
     const rute = `${request.method} ${url.pathname.replace(/\/+$/, "")}`;
+    if (["POST /api/reminders/subscribe", "POST /api/reminders/unsubscribe"].includes(rute)
+      && request.headers.get("origin") !== url.origin) return galat("Asal permintaan tidak diizinkan.", 403);
 
     try {
+      if (rute === "GET /api/reminders/key") return await getReminderKey(env, json, cors);
+      if (rute === "POST /api/reminders/subscribe") return await saveReminderSubscription(request, env, json, cors);
+      if (rute === "POST /api/reminders/unsubscribe") return await removeReminderSubscription(request, env, json, cors);
       if (rute === "GET /api/health") {
         return json(
           { ok: true, layanan: "weding-java", database: Boolean(env.javar), waktu: new Date().toISOString() },

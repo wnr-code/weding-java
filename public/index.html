@@ -289,6 +289,12 @@
             <span>Google Kalender</span>
           </a>
         </div>
+        <aside class="reminder-card reveal" aria-labelledby="reminder-title">
+          <div><h3 id="reminder-title">Pengingat Acara</h3><p>Aktifkan notifikasi di perangkat ini agar kami mengingatkan Anda menjelang hari pernikahan. Anda dapat berhenti kapan saja.</p></div>
+          <button class="btn btn--outline" id="reminder-toggle" type="button">Aktifkan pengingat</button>
+          <label class="reminder-card__voice"><input id="reminder-voice" type="checkbox" /> Bacakan dengan suara saat halaman terbuka</label>
+          <p id="reminder-status" class="reminder-card__status" role="status" aria-live="polite">Pengingat hanya dikirim setelah Anda mengaktifkannya.</p>
+        </aside>
       </div>
     </section>
 
@@ -474,6 +480,7 @@
   </noscript>
 
   <script type="module" src="assets/js/app.js?v=dock-112"></script>
+  <script defer src="/assets/js/reminder.js?v=1"></script>
   <script type="module" src="/assets/js/footer.js?v=76"></script>
   <script type="module" src="/assets/js/sheets.js"></script>
   <script type="module" src="/assets/js/bagikan.js?v=pesan-117"></script>

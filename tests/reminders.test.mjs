@@ -1,0 +1,47 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import worker from "../worker/index.js";
+import { AGENDA } from "../worker/reminders.js";
+
+const makeDb = () => {
+  const rows = [];
+  return { rows, prepare(sql) {
+    let args = [];
+    return { bind(...values) { args = values; return this; }, async run() { if (sql.includes("INSERT INTO push_subscriptions")) rows.push(args); return {}; }, async all() { return { results: [] }; }, async first() { return null; } };
+  } };
+};
+const call = (path, env = {}, init = {}) => worker.fetch(new Request(`https://wedding.test${path}`, init), { ASSETS: { fetch: async () => new Response("asset") }, ...env });
+
+test("jadwal pengingat mencakup enam waktu yang disepakati pada WIB", () => {
+  assert.deepEqual(AGENDA.map(({ key }) => key), ["h-7", "h-3", "h-1", "hari-h", "h-2-jam", "h-30-menit"]);
+  assert.equal(AGENDA[0].at.toISOString(), "2026-12-27T01:00:00.000Z");
+  assert.equal(AGENDA[1].at.toISOString(), "2026-12-31T01:00:00.000Z");
+  assert.equal(AGENDA[2].at.toISOString(), "2027-01-02T01:00:00.000Z");
+  assert.equal(AGENDA[3].at.toISOString(), "2027-01-02T22:00:00.000Z");
+  assert.equal(AGENDA[4].at.toISOString(), "2027-01-02T23:00:00.000Z");
+  assert.equal(AGENDA[5].at.toISOString(), "2027-01-03T00:30:00.000Z");
+});
+
+test("VAPID public key API reports missing configuration as disabled", async () => {
+  const response = await call("/api/reminders/key");
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).ok, false);
+});
+
+test("VAPID public key API returns public key when configured", async () => {
+  const response = await call("/api/reminders/key", { VAPID_PUBLIC_KEY: "public-test" });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).publicKey, "public-test");
+});
+
+test("subscription accepts only same-origin requests and trusted push services", async () => {
+  const db = makeDb();
+  const body = { subscription: { endpoint: "https://fcm.googleapis.com/fcm/send/opaque", keys: { p256dh: "abc", auth: "xyz" } } };
+  const blocked = await call("/api/reminders/subscribe", { javar: db }, { method: "POST", headers: { "content-type": "application/json", origin: "https://attacker.example" }, body: JSON.stringify(body) });
+  assert.equal(blocked.status, 403);
+  const accepted = await call("/api/reminders/subscribe", { javar: db }, { method: "POST", headers: { "content-type": "application/json", origin: "https://wedding.test" }, body: JSON.stringify(body) });
+  assert.equal(accepted.status, 201);
+  assert.equal(db.rows.length, 1);
+  const invalid = await call("/api/reminders/subscribe", { javar: db }, { method: "POST", headers: { "content-type": "application/json", origin: "https://wedding.test" }, body: JSON.stringify({ subscription: { ...body.subscription, endpoint: "https://127.0.0.1/private" } }) });
+  assert.equal(invalid.status, 400);
+});

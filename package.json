@@ -4,6 +4,7 @@
   "private": true,
   "description": "Undangan pernikahan digital Dikdik Ja'far Shiddik & Risva Iklimah Adawiyah — statis + Cloudflare Workers & D1.",
   "type": "module",
+  "dependencies": {"@block65/webcrypto-web-push": "2.0.0"},
   "scripts": {
     "dev": "node server/dev.mjs",
     "start": "node server/dev.mjs",
@@ -15,6 +16,8 @@
     "deploy": "npx --yes wrangler@4.165.0 deploy",
     "deploy:dry": "npx --yes wrangler@4.165.0 deploy --dry-run"
   },
-  "engines": { "node": ">=22.13.0" },
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "license": "ISC"
 }

@@ -84,7 +84,7 @@ test("pintasan halaman ucapan tersusun dalam panel samping yang dapat ditutup da
   assert.match(page, /id="quickActionsToggle"[^>]*aria-expanded="true"[^>]*aria-controls="quickActionsItems"/);
   for (const id of ["hadiahFloat", "kehadiranFloat", "reminder-float", "bagikanUcapan"]) assert.match(page, new RegExp(`id="${id}"`));
   assert.match(css, /\.page-ucapan \.quick-actions\{position:fixed/);
-  assert.match(css, /\.quick-actions\[data-collapsed="true"\]\{transform:translateX/);
+  assert.match(css, /\.quick-actions\[data-collapsed="true"\]\{transform:translate\(calc\(100% - 19px\),-50%\)/);
   assert.match(css, /\.quick-actions__toggle svg\{[^}]*stroke:[^;]+/);
   assert.match(js, /wedding:quick-actions-collapsed/);
   assert.match(js, /aria-expanded/);

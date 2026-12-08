@@ -49,8 +49,13 @@
         await current.unsubscribe();
         setStatus('Pengingat dimatikan untuk perangkat ini.');
       } else {
-        const permission = await Notification.requestPermission();
-        if (permission !== 'granted') throw new Error('Izin notifikasi belum diberikan. Aktifkan dari pengaturan browser untuk berlangganan.');
+        const permission = Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission;
+        if (permission !== 'granted') {
+          const guide = document.querySelector('.reminder-guide');
+          if (guide) guide.open = true;
+          if (permission === 'denied') throw new Error('Chrome sudah memblokir izin notifikasi. Situs tidak dapat menyalakannya sendiri; ikuti langkah pertama pada panduan di bawah, lalu tekan Aktifkan lagi.');
+          throw new Error('Chrome belum memberikan izin notifikasi. Pilih Izinkan pada dialog browser untuk melanjutkan.');
+        }
         const keyResponse = await fetch('/api/reminders/key');
         const keyData = await keyResponse.json();
         if (!keyResponse.ok || !keyData.publicKey) throw new Error(keyData.error || 'Layanan pengingat belum siap.');

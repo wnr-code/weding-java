@@ -154,9 +154,6 @@
       <img class="gold-icon" src="/assets/img/ikon/bagikan.webp" alt="" width="44" height="44" />
       <span>Bagikan</span>
     </button>
-    <button class="reminder-float" id="reminder-float" type="button" aria-label="Buka pengingat acara" title="Pengingat acara">
-      <img class="gold-icon" src="/assets/img/ikon/pengingat.png" alt="" width="44" height="44" />
-    </button>
 
     <!-- Salam & ayat -->
     <section class="section section--salam" id="salam">
@@ -292,44 +289,7 @@
             <span>Google Kalender</span>
           </a>
         </div>
-        <dialog class="reminder-dialog" id="reminder-dialog" aria-labelledby="reminder-title">
-          <div class="bottom-sheet__panel reminder-dialog__panel">
-            <header class="bottom-sheet__head reminder-dialog__head">
-              <h2 id="reminder-title">Pengingat Acara</h2>
-              <button class="sheet-close" type="button" id="reminder-close" aria-label="Tutup pengingat"><img class="gold-icon" src="/assets/img/ikon/tutup.webp" alt="" width="44" height="44" /></button>
-            </header>
-            <div class="reminder-dialog__install reminder-dialog__test-panel" id="reminder-pwa-card" hidden>
-              <div class="reminder-dialog__test-copy"><strong>Notifikasi lebih andal melalui PWA</strong><span>Pasang undangan, lalu aktifkan pengingat di aplikasinya.</span></div>
-              <button class="btn btn--ghost" type="button" data-pwa-install hidden>Pasang PWA</button>
-            </div>
-            <div id="reminder-pwa-controls" hidden>
-              <p>Pengingat Ja’far &amp; Iklimah. Bisa dimatikan kapan saja.</p>
-              <button class="btn btn--outline" id="reminder-toggle" type="button">Aktifkan pengingat</button>
-              <p id="reminder-status" class="reminder-dialog__status" role="status" aria-live="polite">Pengingat acara belum aktif.</p>
-              <div id="reminder-push-banner" class="reminder-push-banner" role="status" aria-live="assertive" hidden>
-                <span class="reminder-push-banner__icon" aria-hidden="true">🔔</span>
-                <span class="reminder-push-banner__copy"><strong id="reminder-push-title"></strong><span id="reminder-push-body"></span></span>
-              </div>
-              <details class="reminder-options">
-                <summary>Tes &amp; suara</summary>
-                <div class="reminder-dialog__test-panel" id="reminder-test-panel" hidden>
-                  <div class="reminder-dialog__test-copy"><strong>Uji notifikasi</strong><span>Tes teks, gambar, dan suara.</span></div>
-                  <button class="btn btn--ghost" id="reminder-test" type="button">Kirim tes</button>
-                </div>
-                <div class="reminder-dialog__voice">
-                  <label><input id="reminder-voice" type="checkbox" /> Bacakan saat halaman terbuka</label>
-                  <button class="btn btn--ghost" id="reminder-voice-preview" type="button">Contoh suara</button>
-                </div>
-              </details>
-              <details class="reminder-guide">
-                <summary>Notifikasi belum muncul?</summary>
-                <ol class="reminder-guide__steps">
-                  <li><span class="reminder-guide__art" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 5a7 7 0 0 0-7 7v4c0 2-2 3-2 5h18c0-2-2-3-2-5v-4a7 7 0 0 0-7-7Zm-2 19a2 2 0 0 0 4 0"/><path d="M4 7V4h4M28 7V4h-4"/></svg></span><span><b>Izin PWA</b><small>Izinkan notifikasi untuk aplikasi Ja’far &amp; Iklimah di Setelan Android.</small></span></li>
-                </ol>
-              </details>
-            </div>
-          </div>
-        </dialog>
+
       </div>
     </section>
 
@@ -514,7 +474,7 @@
   </noscript>
 
   <script type="module" src="assets/js/app.js?v=dock-112"></script>
-  <script defer src="/assets/js/reminder.js?v=22"></script>
+
   <script type="module" src="/assets/js/footer.js?v=78"></script>
   <script type="module" src="/assets/js/sheets.js"></script>
   <script type="module" src="/assets/js/bagikan.js?v=pesan-117"></script>

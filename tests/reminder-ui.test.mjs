@@ -4,7 +4,9 @@ import { readFile, stat } from "node:fs/promises";
 import vm from "node:vm";
 
 test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari dialog", async () => {
-  const page = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  const page = await readFile(new URL("../public/ucapan/index.html", import.meta.url), "utf8");
+  const home = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  assert.doesNotMatch(home, /id="reminder-float"|id="reminder-dialog"|assets\/js\/reminder\.js/);
   const js = await readFile(new URL("../public/assets/js/reminder.js", import.meta.url), "utf8");
   const sw = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
   const css = await readFile(new URL("../public/assets/css/style.css", import.meta.url), "utf8");
@@ -22,7 +24,8 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(js, /const isPwa = matchMedia\('\(display-mode: standalone\)'\)\.matches/);
   assert.match(js, /if \(!button \|\| !status \|\| !isPwa\) return/);
   assert.match(page, /data-pwa-install hidden>Pasang PWA/);
-  assert.doesNotMatch(page, /<footer[\s\S]*data-pwa-install/);
+  const footer = page.slice(page.indexOf('<footer'), page.indexOf('</footer>') + '</footer>'.length);
+  assert.doesNotMatch(footer, /data-pwa-install/);
   assert.match(pwaJs, /kartuPwa\.hidden = false/);
   assert.match(pwaJs, /if \(kartuPwa\) kartuPwa\.hidden = true/);
   assert.match(page, /id="reminder-push-banner"[^>]*aria-live="assertive" hidden/);

@@ -28,7 +28,7 @@
   <link rel="apple-touch-icon" href="/assets/img/pwa/ukiran-emas-192.png" />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/great-vibes-latin-400-normal.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin-400-normal.woff2" crossorigin />
-  <link rel="stylesheet" href="assets/css/style.css?v=ikon-beranda-125" />
+  <link rel="stylesheet" href="assets/css/style.css?v=ikon-beranda-126" />
   <!-- Tandai JS aktif lebih awal agar animasi tidak berkedip saat modul dimuat. -->
   <script>document.documentElement.classList.add("js");</script>
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -293,14 +293,18 @@
           </a>
         </div>
         <dialog class="reminder-dialog" id="reminder-dialog" aria-labelledby="reminder-title">
-          <button class="reminder-dialog__close" type="button" id="reminder-close" aria-label="Tutup">×</button>
-          <h3 id="reminder-title">Pengingat Acara</h3>
-          <p>Aktifkan pengingat di perangkat ini. Anda dapat berhenti kapan saja.</p>
-          <button class="btn btn--outline" id="reminder-toggle" type="button">Aktifkan pengingat</button>
-          <button class="btn btn--ghost" id="reminder-test" type="button" hidden>Kirim notifikasi percobaan</button>
-          <button class="btn btn--ghost" id="reminder-voice-preview" type="button">Dengarkan contoh Voice</button>
-          <label class="reminder-dialog__voice"><input id="reminder-voice" type="checkbox" /> Bacakan pengingat saat halaman terbuka</label>
-          <p id="reminder-status" class="reminder-dialog__status" role="status" aria-live="polite">Notifikasi akan dikirim sesuai jadwal setelah diaktifkan.</p>
+          <div class="bottom-sheet__panel reminder-dialog__panel">
+            <header class="bottom-sheet__head reminder-dialog__head">
+              <h2 id="reminder-title">Pengingat Acara</h2>
+              <button class="sheet-close" type="button" id="reminder-close" aria-label="Tutup pengingat"><img class="gold-icon" src="/assets/img/ikon/tutup.webp" alt="" width="44" height="44" /></button>
+            </header>
+            <p>Aktifkan pengingat di perangkat ini. Anda dapat berhenti kapan saja.</p>
+            <button class="btn btn--outline" id="reminder-toggle" type="button">Aktifkan pengingat</button>
+            <button class="btn btn--ghost" id="reminder-test" type="button" hidden>Kirim notifikasi percobaan</button>
+            <button class="btn btn--ghost" id="reminder-voice-preview" type="button">Dengarkan contoh Voice</button>
+            <label class="reminder-dialog__voice"><input id="reminder-voice" type="checkbox" /> Bacakan pengingat saat halaman terbuka</label>
+            <p id="reminder-status" class="reminder-dialog__status" role="status" aria-live="polite">Notifikasi akan dikirim sesuai jadwal setelah diaktifkan.</p>
+          </div>
         </dialog>
       </div>
     </section>

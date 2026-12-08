@@ -10,6 +10,8 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(page, /id="reminder-float"/);
   assert.match(page, /assets\/img\/ikon\/pengingat\.png/);
   assert.match(page, /<dialog class="reminder-dialog"/);
+  assert.match(page, /id="reminder-close"[^>]*aria-label="Tutup pengingat"><img class="gold-icon" src="\/assets\/img\/ikon\/tutup\.webp"/);
+  assert.match(css, /@keyframes reminderSlideDown\{from\{transform:translateY\(-100%\)\}/);
   assert.match(page, /id="reminder-test"[^>]*hidden/);
   assert.doesNotMatch(page, /class="reminder-card/);
   assert.match(css, /\.reminder-float\{position:fixed/);

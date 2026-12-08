@@ -15,7 +15,10 @@
   });
   dialog?.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
   const voiceToggle = document.querySelector('#reminder-voice');
-  if (!button || !status) return;
+  const pwaControls = document.querySelector('#reminder-pwa-controls');
+  const isPwa = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (pwaControls) pwaControls.hidden = !isPwa;
+  if (!button || !status || !isPwa) return;
   const voiceKey = 'wedding:reminder-voice:v1';
   try { voiceToggle.checked = localStorage.getItem(voiceKey) === 'on'; } catch { /* Preferensi hanya tersimpan bila browser mengizinkan. */ }
   voiceToggle.addEventListener('change', () => { try { localStorage.setItem(voiceKey, voiceToggle.checked ? 'on' : 'off'); } catch { /* TTS tetap berjalan untuk sesi ini. */ } });

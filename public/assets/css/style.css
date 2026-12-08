@@ -1726,3 +1726,8 @@ body:not(.page-ucapan) .hadiah-float { bottom: calc(var(--dock-h) + 8.5rem + env
 .quick-actions[data-collapsed="true"] .quick-actions__toggle img{transform:rotate(180deg)}
 .quick-actions__toggle:focus-visible{outline:2px solid #b78e3f;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.page-ucapan .quick-actions,.quick-actions__items,.quick-actions__toggle img{transition:none}}
+
+/* Override legacy per-icon floating coordinates: actions must travel with the rail. */
+.page-ucapan #quickActions{top:50%;right:.55rem;bottom:auto;left:auto;transform:translateY(-50%)}
+.page-ucapan #quickActions[data-collapsed="true"]{transform:translate(calc(100% - 19px),-50%)}
+.page-ucapan #quickActionsItems>:is(.ucapan-float,.reminder-float){position:relative;top:auto;right:auto;bottom:auto;left:auto;inset:auto;transform:none}

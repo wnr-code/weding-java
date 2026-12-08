@@ -83,7 +83,8 @@ test("pintasan halaman ucapan tersusun dalam panel samping yang dapat ditutup da
   assert.match(page, /<aside class="quick-actions"[^>]*aria-label="Pintasan undangan"/);
   assert.match(page, /id="quickActionsToggle"[^>]*aria-expanded="true"[^>]*aria-controls="quickActionsItems"/);
   for (const id of ["hadiahFloat", "kehadiranFloat", "reminder-float", "bagikanUcapan"]) assert.match(page, new RegExp(`id="${id}"`));
-  assert.match(css, /\.page-ucapan \.quick-actions\{position:fixed/);
+  assert.match(css, /\.page-ucapan #quickActions\{top:50%;right:\.55rem;bottom:auto;left:auto;transform:translateY\(-50%\)\}/);
+  assert.match(css, /\.page-ucapan #quickActionsItems>:is\(\.ucapan-float,\.reminder-float\)\{position:relative/);
   assert.match(css, /\.quick-actions\[data-collapsed="true"\]\{transform:translate\(calc\(100% - 19px\),-50%\)/);
   assert.match(page, /src="\/assets\/img\/ikon\/gold\/panah-kanan\.png"/);
   assert.match(css, /\.quick-actions\[data-collapsed="true"\] \.quick-actions__toggle img\{transform:rotate\(180deg\)\}/);

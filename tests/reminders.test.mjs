@@ -13,6 +13,15 @@ const makeDb = () => {
 };
 const call = (path, env = {}, init = {}) => worker.fetch(new Request(`https://wedding.test${path}`, init), { ASSETS: { fetch: async () => new Response("asset") }, ...env });
 
+test("halaman ucapan selalu memuat ulang HTML panel terbaru dan melewati cache", async () => {
+  let servedPath = "";
+  const response = await call("/ucapan/", { ASSETS: { fetch: async (request) => { servedPath = new URL(request.url).pathname; return new Response("panel terbaru", { headers: { "content-type": "text/html", "cache-control": "public, max-age=3600" } }); } } });
+  assert.equal(servedPath, "/ucapan/index.html");
+  assert.equal(await response.text(), "panel terbaru");
+  assert.match(response.headers.get("cache-control"), /no-store/);
+  assert.equal(response.headers.get("cdn-cache-control"), "no-store");
+});
+
 test("jadwal pengingat mencakup enam waktu yang disepakati pada WIB", () => {
   assert.deepEqual(AGENDA.map(({ key }) => key), ["h-7", "h-3", "h-1", "hari-h", "h-2-jam", "h-30-menit"]);
   assert.equal(AGENDA[0].at.toISOString(), "2026-12-27T01:00:00.000Z");

@@ -34,6 +34,11 @@ test("VAPID public key API returns public key when configured", async () => {
   assert.equal((await response.json()).publicKey, "public-test");
 });
 
+test("test notification requires a subscription owned by this device", async () => {
+  const response = await call("/api/reminders/test", { javar: makeDb(), VAPID_PUBLIC_KEY: "public", VAPID_PRIVATE_KEY: "private" }, { method: "POST", headers: { "content-type": "application/json", origin: "https://wedding.test" }, body: JSON.stringify({ endpoint: "https://fcm.googleapis.com/fcm/send/not-found" }) });
+  assert.equal(response.status, 404);
+});
+
 test("subscription accepts only same-origin requests and trusted push services", async () => {
   const db = makeDb();
   const body = { subscription: { endpoint: "https://fcm.googleapis.com/fcm/send/opaque", keys: { p256dh: "abc", auth: "xyz" } } };

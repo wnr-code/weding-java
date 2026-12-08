@@ -1,0 +1,22 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile, stat } from "node:fs/promises";
+
+test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari dialog", async () => {
+  const page = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
+  const js = await readFile(new URL("../public/assets/js/reminder.js", import.meta.url), "utf8");
+  assert.match(page, /id="reminder-open"/);
+  assert.match(page, /<dialog class="reminder-dialog"/);
+  assert.match(page, /id="reminder-test"[^>]*hidden/);
+  assert.doesNotMatch(page, /class="reminder-card/);
+  assert.match(js, /api\/reminders\/test/);
+});
+
+test("voice reminder memuat rekaman Indonesia untuk seluruh jadwal dan contoh", async () => {
+  const worker = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
+  for (const key of ["h-7", "h-3", "h-1", "hari-h", "h-2-jam", "h-30-menit", "test"]) {
+    const file = new URL(`../public/assets/audio/reminder-${key}.mp3`, import.meta.url);
+    assert.ok((await stat(file)).size > 1000, `${key} voice recording exists`);
+    assert.ok(worker.includes(`/assets/audio/reminder-${key}.mp3`), `${key} recording is cached offline`);
+  }
+});

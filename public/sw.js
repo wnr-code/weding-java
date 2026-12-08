@@ -1,7 +1,13 @@
 // Cache hanya layar offline. Jangan menyimpan tautan personal atau respons API.
-const CACHE = 'undangan-pwa-offline-2';
+const CACHE = 'undangan-pwa-offline-3';
 const GENERATOR_CACHE = 'undangan-generator-offline-15';
 const OFFLINE = '/offline.html';
+const REMINDER_AUDIO = [
+  '/assets/audio/reminder-h-7.mp3', '/assets/audio/reminder-h-3.mp3',
+  '/assets/audio/reminder-h-1.mp3', '/assets/audio/reminder-hari-h.mp3',
+  '/assets/audio/reminder-h-2-jam.mp3', '/assets/audio/reminder-h-30-menit.mp3',
+  '/assets/audio/reminder-test.mp3',
+];
 const GENERATOR = '/generator/';
 const GENERATOR_FILES = [
   GENERATOR,
@@ -16,7 +22,7 @@ const GENERATOR_FILES = [
 ];
 self.addEventListener('install', (event) => {
   event.waitUntil(Promise.all([
-    caches.open(CACHE).then((cache) => cache.add(new Request(OFFLINE, { cache: 'reload' }))),
+    caches.open(CACHE).then((cache) => cache.addAll([new Request(OFFLINE, { cache: 'reload' }), ...REMINDER_AUDIO])),
     caches.open(GENERATOR_CACHE).then((cache) => cache.addAll(GENERATOR_FILES)),
   ]));
 });
@@ -34,7 +40,7 @@ self.addEventListener('push', (event) => {
     const options = { body: payload.body || 'Pengingat acara pernikahan Ja’far & Iklimah.', icon: '/assets/img/pwa/ukiran-emas-192.png', badge: '/assets/img/pwa/ukiran-emas-192.png', tag: payload.tag || 'wedding-reminder', data: payload.data || { url: '/' }, renotify: true };
     await self.registration.showNotification(title, options);
     const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const client of clients) client.postMessage({ type: 'WEDDING_REMINDER', title, body: options.body });
+    for (const client of clients) client.postMessage({ type: 'WEDDING_REMINDER', title, body: options.body, key: payload.data?.reminderKey || 'h-1' });
   })());
 });
 self.addEventListener('notificationclick', (event) => {
@@ -53,6 +59,10 @@ self.addEventListener('fetch', (event) => {
   if (generatorAsset && request.mode !== 'navigate') {
     event.respondWith(caches.open(GENERATOR_CACHE).then(async (cache) =>
       (await cache.match(request)) || fetch(request)));
+    return;
+  }
+  if (REMINDER_AUDIO.includes(url.pathname)) {
+    event.respondWith(caches.open(CACHE).then(async (cache) => (await cache.match(request)) || fetch(request)));
     return;
   }
   if (request.mode !== 'navigate') return;

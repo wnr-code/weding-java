@@ -1,6 +1,15 @@
 (() => {
   const button = document.querySelector('#reminder-toggle');
+  const testButton = document.querySelector('#reminder-test');
+  const dialog = document.querySelector('#reminder-dialog');
   const status = document.querySelector('#reminder-status');
+  document.querySelector('#reminder-open')?.addEventListener('click', () => dialog.showModal());
+  document.querySelector('#reminder-close')?.addEventListener('click', () => dialog.close());
+  document.querySelector('#reminder-voice-preview')?.addEventListener('click', () => {
+    const preview = new Audio('/assets/audio/reminder-test.mp3');
+    preview.play().catch(() => setStatus('Audio contoh belum bisa diputar. Pastikan suara HP tidak dalam mode senyap.'));
+  });
+  dialog?.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
   const voiceToggle = document.querySelector('#reminder-voice');
   if (!button || !status) return;
   const voiceKey = 'wedding:reminder-voice:v1';
@@ -18,7 +27,8 @@
     try {
       const sub = await loadSubscription();
       button.textContent = sub ? 'Matikan pengingat' : 'Aktifkan pengingat';
-      if (sub) setStatus('Pengingat acara aktif di perangkat ini. Anda bisa berhenti kapan saja.');
+      testButton.hidden = !sub;
+      if (sub) setStatus('Pengingat aktif. Jadwal berikutnya mengikuti hitung mundur acara; kirim tes untuk mencoba notifikasi sekarang.');
       else {
         const keyResponse = await fetch('/api/reminders/key');
         if (!keyResponse.ok) { button.disabled = true; setStatus('Pengingat otomatis sedang disiapkan dan belum bisa diaktifkan.'); }
@@ -52,12 +62,24 @@
     } catch (error) { setStatus(error.message || 'Pengingat belum bisa diaktifkan.'); }
     finally { button.disabled = false; }
   });
+  testButton.addEventListener('click', async () => {
+    testButton.disabled = true;
+    try {
+      const subscription = await loadSubscription();
+      if (!subscription) throw new Error('Aktifkan pengingat terlebih dahulu.');
+      const response = await fetch('/api/reminders/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: subscription.endpoint }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Notifikasi percobaan gagal dikirim.');
+      setStatus('Notifikasi percobaan sudah dikirim. Periksa bilah notifikasi HP Anda.');
+    } catch (error) { setStatus(error.message || 'Notifikasi percobaan gagal dikirim.'); }
+    finally { setTimeout(() => { testButton.disabled = false; }, 60000); }
+  });
   navigator.serviceWorker?.addEventListener('message', (event) => {
-    if (event.data?.type !== 'WEDDING_REMINDER' || !voiceToggle.checked || document.visibilityState !== 'visible' || !('speechSynthesis' in window)) return;
-    const utterance = new SpeechSynthesisUtterance(`${event.data.title}. ${event.data.body}`);
-    utterance.lang = 'id-ID';
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
+    if (event.data?.type !== 'WEDDING_REMINDER' || !voiceToggle.checked || document.visibilityState !== 'visible') return;
+    const allowed = ['h-7', 'h-3', 'h-1', 'hari-h', 'h-2-jam', 'h-30-menit', 'test'];
+    const key = allowed.includes(event.data.key) ? event.data.key : 'h-1';
+    const voice = new Audio(`/assets/audio/reminder-${key}.mp3`);
+    voice.play().catch(() => setStatus('Notifikasi masuk. Jika audio otomatis diblokir, ketuk Dengarkan contoh Voice di pengingat.'));
   });
   update();
 })();

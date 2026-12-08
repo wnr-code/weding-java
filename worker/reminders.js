@@ -10,7 +10,7 @@ export const AGENDA = [
   { key: "h-30-menit", offset: -30 * 60000, title: "Acara dimulai 30 menit lagi", body: "Acara pernikahan Ja’far & Iklimah segera dimulai pukul 08.00 WIB. Hati-hati di perjalanan." },
 ].map((item) => ({ ...item, at: item.at ? new Date(item.at) : new Date(EVENT.getTime() + item.offset) }));
 
-const jsonBody = (title, body, key) => JSON.stringify({ title, body, tag: `wedding-reminder-${key}`, data: { url: "/" } });
+const jsonBody = (title, body, key) => JSON.stringify({ title, body, tag: `wedding-reminder-${key}`, data: { url: "/", reminderKey: key } });
 const endpointValid = (value) => {
   try {
     const url = new URL(value);
@@ -43,6 +43,31 @@ export async function removeReminderSubscription(request, env, json, cors) {
   if (typeof endpoint !== "string" || !endpointValid(endpoint) || endpoint.length > 2048) return json({ ok: false, error: "Alamat langganan tidak valid." }, 400, cors);
   await env.javar.prepare("DELETE FROM push_subscriptions WHERE endpoint = ?").bind(endpoint).run();
   return json({ ok: true }, 200, cors);
+}
+
+export async function sendTestReminder(request, env, json, cors, now = new Date()) {
+  if (!env.javar || !env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return json({ ok: false, error: "Layanan pengingat belum siap." }, 503, cors);
+  let endpoint;
+  try { endpoint = (await request.json())?.endpoint; } catch { return json({ ok: false, error: "Data tidak valid." }, 400, cors); }
+  if (typeof endpoint !== "string" || !endpointValid(endpoint) || endpoint.length > 2048) return json({ ok: false, error: "Alamat langganan tidak valid." }, 400, cors);
+  const subscription = await env.javar.prepare("SELECT endpoint,p256dh,auth FROM push_subscriptions WHERE endpoint=?").bind(endpoint).first();
+  if (!subscription) return json({ ok: false, error: "Langganan perangkat tidak ditemukan. Aktifkan ulang pengingat." }, 404, cors);
+  const last = await env.javar.prepare("SELECT sent_at FROM push_test_cooldowns WHERE endpoint=?").bind(endpoint).first();
+  if (last && now.getTime() - Date.parse(last.sent_at) < 60000) return json({ ok: false, error: "Tunggu satu menit sebelum mengirim tes lagi." }, 429, cors);
+  await env.javar.prepare("INSERT INTO push_test_cooldowns(endpoint,sent_at) VALUES(?,?) ON CONFLICT(endpoint) DO UPDATE SET sent_at=excluded.sent_at").bind(endpoint, now.toISOString()).run();
+  try {
+    const init = await buildPushPayload({ data: jsonBody("Tes pengingat Wedding CGS", "Notifikasi berhasil sampai di perangkat ini. Pengingat acara akan dikirim sesuai jadwal.", "test"), options: { ttl: 60 } }, { endpoint: subscription.endpoint, expirationTime: null, keys: { p256dh: subscription.p256dh, auth: subscription.auth } }, { subject: env.VAPID_SUBJECT || "mailto:admin@wedding.cgs.my.id", publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY });
+    const response = await fetch(subscription.endpoint, init);
+    if (response.status === 404 || response.status === 410) {
+      await env.javar.prepare("DELETE FROM push_subscriptions WHERE endpoint=?").bind(endpoint).run();
+      return json({ ok: false, error: "Langganan notifikasi sudah kedaluwarsa. Aktifkan ulang." }, 410, cors);
+    }
+    if (!response.ok) return json({ ok: false, error: "Layanan push menolak notifikasi tes. Periksa izin notifikasi perangkat." }, 502, cors);
+    return json({ ok: true }, 202, cors);
+  } catch (error) {
+    console.error("Test push gagal", error);
+    return json({ ok: false, error: "Notifikasi percobaan gagal dikirim." }, 502, cors);
+  }
 }
 
 export async function sendDueReminders(env, now = new Date()) {

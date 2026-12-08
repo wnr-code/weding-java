@@ -28,7 +28,7 @@
   <link rel="apple-touch-icon" href="/assets/img/pwa/ukiran-emas-192.png" />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/great-vibes-latin-400-normal.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin-400-normal.woff2" crossorigin />
-  <link rel="stylesheet" href="assets/css/style.css?v=ikon-beranda-123" />
+  <link rel="stylesheet" href="assets/css/style.css?v=ikon-beranda-124" />
   <!-- Tandai JS aktif lebih awal agar animasi tidak berkedip saat modul dimuat. -->
   <script>document.documentElement.classList.add("js");</script>
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -288,13 +288,18 @@
             <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a7 7 0 1 1 14 0c0 5.6-7 10-7 10Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="10.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
             <span>Google Kalender</span>
           </a>
+          <button class="btn btn--ghost" id="reminder-open" type="button"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pengingat</span></button>
         </div>
-        <aside class="reminder-card reveal" aria-labelledby="reminder-title">
-          <div><h3 id="reminder-title">Pengingat Acara</h3><p>Aktifkan notifikasi di perangkat ini agar kami mengingatkan Anda menjelang hari pernikahan. Anda dapat berhenti kapan saja.</p></div>
+        <dialog class="reminder-dialog" id="reminder-dialog" aria-labelledby="reminder-title">
+          <button class="reminder-dialog__close" type="button" id="reminder-close" aria-label="Tutup">×</button>
+          <h3 id="reminder-title">Pengingat Acara</h3>
+          <p>Aktifkan pengingat di perangkat ini. Anda dapat berhenti kapan saja.</p>
           <button class="btn btn--outline" id="reminder-toggle" type="button">Aktifkan pengingat</button>
-          <label class="reminder-card__voice"><input id="reminder-voice" type="checkbox" /> Bacakan dengan suara saat halaman terbuka</label>
-          <p id="reminder-status" class="reminder-card__status" role="status" aria-live="polite">Pengingat hanya dikirim setelah Anda mengaktifkannya.</p>
-        </aside>
+          <button class="btn btn--ghost" id="reminder-test" type="button" hidden>Kirim notifikasi percobaan</button>
+          <button class="btn btn--ghost" id="reminder-voice-preview" type="button">Dengarkan contoh Voice</button>
+          <label class="reminder-dialog__voice"><input id="reminder-voice" type="checkbox" /> Bacakan pengingat saat halaman terbuka</label>
+          <p id="reminder-status" class="reminder-dialog__status" role="status" aria-live="polite">Notifikasi akan dikirim sesuai jadwal setelah diaktifkan.</p>
+        </dialog>
       </div>
     </section>
 
@@ -480,7 +485,7 @@
   </noscript>
 
   <script type="module" src="assets/js/app.js?v=dock-112"></script>
-  <script defer src="/assets/js/reminder.js?v=1"></script>
+  <script defer src="/assets/js/reminder.js?v=2"></script>
   <script type="module" src="/assets/js/footer.js?v=76"></script>
   <script type="module" src="/assets/js/sheets.js"></script>
   <script type="module" src="/assets/js/bagikan.js?v=pesan-117"></script>

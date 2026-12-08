@@ -10,7 +10,7 @@ export const AGENDA = [
   { key: "h-30-menit", offset: -30 * 60000, title: "Acara dimulai 30 menit lagi", body: "Acara pernikahan Ja’far & Iklimah segera dimulai pukul 08.00 WIB. Hati-hati di perjalanan." },
 ].map((item) => ({ ...item, at: item.at ? new Date(item.at) : new Date(EVENT.getTime() + item.offset) }));
 
-const jsonBody = (title, body, key) => JSON.stringify({ title, body, tag: `wedding-reminder-${key}`, data: { url: "/", reminderKey: key } });
+const jsonBody = (title, body, key, options = {}) => JSON.stringify({ title, body, tag: options.tag || `wedding-reminder-${key}`, renotify: options.renotify === true, data: { url: "/", reminderKey: key } });
 const endpointValid = (value) => {
   try {
     const url = new URL(value);
@@ -57,7 +57,7 @@ export async function sendTestReminder(request, env, json, cors, now = new Date(
   await env.javar.prepare("INSERT INTO push_test_cooldowns(endpoint,sent_at) VALUES(?,?) ON CONFLICT(endpoint) DO UPDATE SET sent_at=excluded.sent_at").bind(endpoint, now.toISOString()).run();
   try {
     const vapid = { subject: env.VAPID_SUBJECT || "mailto:admin@wedding.cgs.my.id", publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY };
-    const init = await buildPushPayload({ data: jsonBody("Tes pengingat Ja’far & Iklimah", "Ini percobaan pengingat pernikahan Ja’far dan Iklimah. Pengingat acara akan dikirim sesuai jadwal.", "test"), options: { ttl: 60 } }, { endpoint: subscription.endpoint, expirationTime: null, keys: { p256dh: subscription.p256dh, auth: subscription.auth } }, vapid);
+    const init = await buildPushPayload({ data: jsonBody("Tes pengingat Ja’far & Iklimah", "Ini percobaan pengingat pernikahan Ja’far dan Iklimah. Pengingat acara akan dikirim sesuai jadwal.", "test", { tag: `wedding-reminder-test-${now.getTime()}`, renotify: true }), options: { ttl: 60 } }, { endpoint: subscription.endpoint, expirationTime: null, keys: { p256dh: subscription.p256dh, auth: subscription.auth } }, vapid);
     const response = await fetch(subscription.endpoint, init);
     if (response.status === 404 || response.status === 410) {
       await env.javar.prepare("DELETE FROM push_subscriptions WHERE endpoint=?").bind(endpoint).run();

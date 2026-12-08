@@ -29,7 +29,7 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(js, /Chrome sudah memblokir izin notifikasi/);
   assert.match(js, /async function kirimTesPush\(endpoint\)/);
   assert.match(js, /Mengirim satu tes notifikasi/);
-  assert.match(js, /browser belum mengonfirmasi tampilnya notifikasi/);
+  assert.match(js, /Push sampai ke service worker dan permintaan tampil berhasil/);
   assert.match(js, /api\/reminders\/test/);
   assert.doesNotMatch(js, /tesLokalJikaPushGagal|wedding-local-diagnostic/);
   assert.match(reminders, /< 10000\) return json/);
@@ -42,6 +42,9 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(js, /tungguKonfirmasiPush/);
   assert.match(sw, /addEventListener\('push'/);
   assert.match(sw, /client\.postMessage\(\{ type: 'WEDDING_REMINDER'/);
+  assert.match(sw, /renotify: payload\.renotify === true/);
+  assert.match(sw, /requireInteraction: true/);
+  assert.match(reminders, /wedding-reminder-test-\$\{now\.getTime\(\)\}/);
 });
 
 test("voice reminder memuat rekaman Indonesia untuk seluruh jadwal dan contoh", async () => {

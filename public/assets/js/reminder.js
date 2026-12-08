@@ -107,7 +107,7 @@
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || `Tes push gagal (HTTP ${response.status}); notifikasi tidak dikirim.`);
       const diterima = await konfirmasiPush;
-      if (diterima) setStatus('Push diterima browser. Cek panel notifikasi HP.');
+      if (diterima) setStatus('Push sampai ke service worker dan permintaan tampil berhasil. Jika tidak terlihat di HP, periksa izin/kategori notifikasi Android dan Chrome.');
       else {
         const guide = document.querySelector('.reminder-guide');
         if (guide) guide.open = true;

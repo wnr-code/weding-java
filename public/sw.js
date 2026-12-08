@@ -38,7 +38,7 @@ self.addEventListener('push', (event) => {
   try { payload = event.data?.json() || {}; } catch { payload = { body: event.data?.text() || '' }; }
   event.waitUntil((async () => {
     const title = payload.title || (probe ? 'Tes koneksi notifikasi' : 'Pengingat Pernikahan');
-    const options = { body: payload.body || (probe ? 'Push tanpa payload berhasil mencapai service worker.' : 'Pengingat acara pernikahan Ja’far & Iklimah.'), icon: '/assets/img/pwa/ukiran-emas-192.png', badge: '/assets/img/pwa/ukiran-emas-192.png', tag: payload.tag || 'wedding-reminder-test', data: payload.data || { url: '/', reminderKey: 'test' }, renotify: false };
+    const options = { body: payload.body || (probe ? 'Push tanpa payload berhasil mencapai service worker.' : 'Pengingat acara pernikahan Ja’far & Iklimah.'), icon: '/assets/img/pwa/ukiran-emas-192.png', badge: '/assets/img/pwa/ukiran-emas-192.png', tag: payload.tag || 'wedding-reminder-test', data: payload.data || { url: '/', reminderKey: 'test' }, renotify: payload.renotify === true, requireInteraction: true };
     await self.registration.showNotification(title, options);
     const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of clients) client.postMessage({ type: 'WEDDING_REMINDER', title, body: options.body, key: probe ? 'probe' : (payload.data?.reminderKey || 'test') });

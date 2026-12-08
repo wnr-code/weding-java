@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
+import vm from "node:vm";
 
 test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari dialog", async () => {
   const page = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
@@ -54,6 +55,37 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(sw, /renotify: payload\.renotify === true/);
   assert.match(sw, /requireInteraction: true/);
   assert.match(reminders, /wedding-reminder-test-\$\{now\.getTime\(\)\}/);
+});
+
+test("service worker benar-benar membuat notifikasi push dan mengirim teks tes ke tab/PWA", async () => {
+  const source = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
+  const handlers = new Map();
+  const shown = [];
+  const messages = [];
+  const clients = [
+    { postMessage(message) { messages.push({ client: "web", message }); } },
+    { postMessage(message) { messages.push({ client: "pwa", message }); } },
+  ];
+  const self = {
+    addEventListener(type, handler) { handlers.set(type, handler); },
+    registration: { async showNotification(title, options) { shown.push({ title, options }); } },
+    clients: { async matchAll() { return clients; } },
+    location: { origin: "https://wedding.test" },
+  };
+  vm.runInNewContext(source, { self, caches: {}, Request, Response, URL, Promise, console });
+  let work;
+  handlers.get("push")({
+    data: { json: () => ({ title: "Tes push", body: "Isi pesan tes", tag: "tes-unik", renotify: true, data: { reminderKey: "test", requestId: "123e4567-e89b-12d3-a456-426614174000" } }) },
+    waitUntil(promise) { work = promise; },
+  });
+  await work;
+  assert.equal(shown.length, 1);
+  assert.equal(shown[0].title, "Tes push");
+  assert.equal(shown[0].options.body, "Isi pesan tes");
+  assert.equal(shown[0].options.tag, "tes-unik");
+  assert.equal(shown[0].options.renotify, true);
+  assert.equal(messages.length, 2);
+  assert.deepEqual(messages.map(({ message }) => message.requestId), ["123e4567-e89b-12d3-a456-426614174000", "123e4567-e89b-12d3-a456-426614174000"]);
 });
 
 test("voice reminder memuat rekaman Indonesia untuk seluruh jadwal dan contoh", async () => {

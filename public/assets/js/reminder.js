@@ -39,8 +39,9 @@
     } catch { button.disabled = true; setStatus('Browser ini atau layanan pengingat belum mendukung notifikasi push.'); }
   }
   async function kirimTesPush(endpoint) {
-    const konfirmasi = tungguKonfirmasiPush(15000);
-    const response = await fetch('/api/reminders/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint }) });
+    const requestId = crypto.randomUUID();
+    const konfirmasi = tungguKonfirmasiPush(requestId, 15000);
+    const response = await fetch('/api/reminders/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint, requestId }) });
     let result = {};
     try { result = await response.json(); } catch { /* Rincian HTTP tetap ditampilkan. */ }
     if (!response.ok) throw new Error(result.error || `Push tes gagal (HTTP ${response.status}).`);
@@ -83,11 +84,11 @@
     } catch (error) { setStatus(error.message || 'Pengingat belum bisa diaktifkan.'); }
     finally { button.disabled = false; }
   });
-  function tungguKonfirmasiPush(timeout = 12000) {
+  function tungguKonfirmasiPush(requestId, timeout = 15000) {
     return new Promise((resolve) => {
       const timer = setTimeout(() => { navigator.serviceWorker.removeEventListener('message', handler); resolve(false); }, timeout);
       const handler = (event) => {
-        if (event.data?.type !== 'WEDDING_REMINDER' || event.data?.key !== 'test') return;
+        if (event.data?.type !== 'WEDDING_REMINDER' || event.data?.key !== 'test' || event.data?.requestId !== requestId) return;
         clearTimeout(timer); navigator.serviceWorker.removeEventListener('message', handler); resolve(event.data);
       };
       navigator.serviceWorker.addEventListener('message', handler);
@@ -98,16 +99,9 @@
     try {
       const subscription = await loadSubscription();
       if (!subscription) throw new Error('Langganan perangkat tidak ditemukan. Aktifkan pengingat ulang.');
-      const konfirmasiPush = tungguKonfirmasiPush();
-      let response;
-      try {
-        response = await fetch('/api/reminders/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: subscription.endpoint }) });
-      } catch {
-        throw new Error('Tidak dapat menghubungi server, jadi tes push tidak terkirim. Periksa koneksi lalu coba lagi.');
-      }
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || `Tes push gagal (HTTP ${response.status}); notifikasi tidak dikirim.`);
-      const diterima = await konfirmasiPush;
+      let diterima;
+      try { diterima = await kirimTesPush(subscription.endpoint); }
+      catch (error) { throw new Error(`Tes push gagal: ${error.message}`); }
       if (diterima) setStatus(`${diterima.title || 'Pengingat acara'} — ${diterima.body || 'Push diterima.'}`);
       else {
         const guide = document.querySelector('.reminder-guide');
@@ -121,8 +115,8 @@
     if (event.data?.type !== 'WEDDING_REMINDER' || event.data?.key === 'probe') return;
     latestPushMessage = `${event.data.title || 'Pengingat acara'} — ${event.data.body || 'Anda menerima pengingat acara.'}`;
     if (document.visibilityState === 'visible') setStatus(latestPushMessage);
-    if (event.data?.key === 'test' || !voiceToggle.checked || document.visibilityState !== 'visible') return;
-    const allowed = ['h-7', 'h-3', 'h-1', 'hari-h', 'h-2-jam', 'h-30-menit'];
+    if (!voiceToggle.checked || document.visibilityState !== 'visible') return;
+    const allowed = ['h-7', 'h-3', 'h-1', 'hari-h', 'h-2-jam', 'h-30-menit', 'test'];
     const key = event.data.key === 'probe' ? 'test' : (allowed.includes(event.data.key) ? event.data.key : 'h-1');
     const voiceFile = key === 'test' ? 'reminder-test-pengantin.mp3' : `reminder-${key}.mp3`;
     const voice = new Audio(`/assets/audio/${voiceFile}`);

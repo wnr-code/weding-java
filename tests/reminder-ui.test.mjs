@@ -28,6 +28,10 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(js, /guide\.open = true/);
   assert.match(js, /Chrome sudah memblokir izin notifikasi/);
   assert.match(js, /async function kirimTesPush\(endpoint\)/);
+  assert.match(js, /crypto\.randomUUID\(\)/);
+  assert.match(js, /event\.data\?\.requestId !== requestId/);
+  assert.match(sw, /requestId: payload\.data\?\.requestId/);
+  assert.match(reminders, /requestId/);
   assert.match(js, /Mengirim satu tes notifikasi/);
   assert.match(js, /diterima\.title \|\| 'Pengingat acara'/);
   assert.match(js, /api\/reminders\/test/);
@@ -36,7 +40,8 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(reminders, /Tunggu 10 detik sebelum mengirim tes lagi/);
   assert.match(reminders, /Tes pengingat Ja’far & Iklimah/);
   assert.match(js, /reminder-test-pengantin\.mp3/);
-  assert.match(js, /event\.data\?\.key === 'test' \|\| !voiceToggle\.checked/);
+  assert.match(js, /if \(!voiceToggle\.checked \|\| document\.visibilityState !== 'visible'\) return;/);
+  assert.match(js, /'h-30-menit', 'test'\]/);
   assert.match(js, /latestPushMessage = `\$\{event\.data\.title/);
   assert.match(js, /resolve\(event\.data\)/);
   assert.match(js, /key === 'test' \? 'reminder-test-pengantin\.mp3'/);

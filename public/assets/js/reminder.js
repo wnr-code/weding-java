@@ -116,9 +116,28 @@
     } catch (error) { setStatus(error.message || 'Notifikasi percobaan gagal dikirim.'); }
     finally { setTimeout(() => { testButton.disabled = false; }, 10000); }
   });
+  let toastTimer;
   navigator.serviceWorker?.addEventListener('message', (event) => {
-    if (event.data?.type !== 'WEDDING_REMINDER' || event.data?.key === 'probe' || event.data?.key === 'test' || !voiceToggle.checked || document.visibilityState !== 'visible') return;
-    const allowed = ['h-7', 'h-3', 'h-1', 'hari-h', 'h-2-jam', 'h-30-menit', 'test'];
+    if (event.data?.type !== 'WEDDING_REMINDER' || event.data?.key === 'probe') return;
+    if (document.visibilityState === 'visible') {
+      let toast = document.querySelector('#reminder-toast');
+      if (!toast) {
+        toast = document.createElement('aside');
+        toast.id = 'reminder-toast';
+        toast.className = 'reminder-toast';
+        toast.setAttribute('role', 'status');
+        toast.setAttribute('aria-live', 'polite');
+        toast.innerHTML = '<strong></strong><span></span>';
+        document.body.append(toast);
+      }
+      toast.querySelector('strong').textContent = event.data.title || 'Pengingat acara';
+      toast.querySelector('span').textContent = event.data.body || 'Anda menerima pengingat acara.';
+      toast.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 9000);
+    }
+    if (event.data?.key === 'test' || !voiceToggle.checked || document.visibilityState !== 'visible') return;
+    const allowed = ['h-7', 'h-3', 'h-1', 'hari-h', 'h-2-jam', 'h-30-menit'];
     const key = event.data.key === 'probe' ? 'test' : (allowed.includes(event.data.key) ? event.data.key : 'h-1');
     const voiceFile = key === 'test' ? 'reminder-test-pengantin.mp3' : `reminder-${key}.mp3`;
     const voice = new Audio(`/assets/audio/${voiceFile}`);

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, randomBytes } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import worker from "../worker/index.js";
 import { AGENDA, sendDueReminders } from "../worker/reminders.js";
 
@@ -13,13 +14,10 @@ const makeDb = () => {
 };
 const call = (path, env = {}, init = {}) => worker.fetch(new Request(`https://wedding.test${path}`, init), { ASSETS: { fetch: async () => new Response("asset") }, ...env });
 
-test("halaman ucapan selalu memuat ulang HTML panel terbaru dan melewati cache", async () => {
-  let servedPath = "";
-  const response = await call("/ucapan/", { ASSETS: { fetch: async (request) => { servedPath = new URL(request.url).pathname; return new Response("panel terbaru", { headers: { "content-type": "text/html", "cache-control": "public, max-age=3600" } }); } } });
-  assert.equal(servedPath, "/ucapan/index.html");
-  assert.equal(await response.text(), "panel terbaru");
-  assert.match(response.headers.get("cache-control"), /no-store/);
-  assert.equal(response.headers.get("cdn-cache-control"), "no-store");
+test("halaman ucapan tidak disimpan di cache agar deployment terbaru termuat", async () => {
+  const headers = await readFile(new URL("../public/_headers", import.meta.url), "utf8");
+  assert.ok(headers.includes("/ucapan\n  Cache-Control: no-store, max-age=0, must-revalidate"));
+  assert.ok(headers.includes("/ucapan/*\n  Cache-Control: no-store, max-age=0, must-revalidate"));
 });
 
 test("jadwal pengingat mencakup enam waktu yang disepakati pada WIB", () => {

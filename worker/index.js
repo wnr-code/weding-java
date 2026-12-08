@@ -51,16 +51,6 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Halaman ucapan sering dibuka dari tab lama; pastikan reload meminta markup panel terbaru.
-    if (["/ucapan", "/ucapan/", "/ucapan/index.html"].includes(url.pathname) && request.method === "GET" && env.ASSETS) {
-      url.pathname = "/ucapan/index.html";
-      const asset = await env.ASSETS.fetch(new Request(url, request));
-      const headers = new Headers(asset.headers);
-      headers.set("cache-control", "no-store, max-age=0, must-revalidate");
-      headers.set("cdn-cache-control", "no-store");
-      return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers });
-    }
-
     // Sajikan HTML undangan langsung, termasuk untuk crawler yang bukan navigasi browser.
     if (["/jafar&iklimah", "/jafar%26iklimah"].includes(url.pathname) && env.ASSETS) {
       url.pathname = "/";

@@ -14,7 +14,7 @@ crons = ["* * * * *"]
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*", "/jafar&iklimah", "/jafar%26iklimah", "/ucapan", "/ucapan/*"]
+run_worker_first = ["/api/*", "/jafar&iklimah", "/jafar%26iklimah"]
 not_found_handling = "single-page-application"
 
 # Database ucapan & konfirmasi kehadiran.

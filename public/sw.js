@@ -1,12 +1,12 @@
 // Cache hanya layar offline. Jangan menyimpan tautan personal atau respons API.
-const CACHE = 'undangan-pwa-offline-4';
+const CACHE = 'undangan-pwa-offline-5';
 const GENERATOR_CACHE = 'undangan-generator-offline-15';
 const OFFLINE = '/offline.html';
 const REMINDER_AUDIO = [
   '/assets/audio/reminder-h-7.mp3', '/assets/audio/reminder-h-3.mp3',
   '/assets/audio/reminder-h-1.mp3', '/assets/audio/reminder-hari-h.mp3',
   '/assets/audio/reminder-h-2-jam.mp3', '/assets/audio/reminder-h-30-menit.mp3',
-  '/assets/audio/reminder-test.mp3',
+  '/assets/audio/reminder-test-pengantin.mp3',
 ];
 const GENERATOR = '/generator/';
 const GENERATOR_FILES = [

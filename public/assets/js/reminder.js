@@ -7,7 +7,7 @@
   document.querySelector('#reminder-float')?.addEventListener('click', () => dialog.showModal());
   document.querySelector('#reminder-close')?.addEventListener('click', () => dialog.close());
   document.querySelector('#reminder-voice-preview')?.addEventListener('click', () => {
-    const preview = new Audio('/assets/audio/reminder-test.mp3');
+    const preview = new Audio('/assets/audio/reminder-test-pengantin.mp3');
     preview.play().catch(() => setStatus('Contoh narasi belum bisa diputar. Pastikan volume media HP aktif.'));
   });
   dialog?.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });

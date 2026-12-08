@@ -19,6 +19,8 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(css, /\.reminder-float\{position:fixed/);
   assert.match(js, /api\/reminders\/test/);
   assert.match(reminders, /Tes pengingat Ja’far & Iklimah/);
+  assert.match(js, /reminder-test-pengantin\.mp3/);
+  assert.doesNotMatch(js, /reminder-test\.mp3/);
   assert.doesNotMatch(reminders, /Tes pengingat Wedding CGS/);
   assert.match(js, /tungguKonfirmasiPush/);
   assert.match(sw, /addEventListener\('push'/);
@@ -28,8 +30,9 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
 test("voice reminder memuat rekaman Indonesia untuk seluruh jadwal dan contoh", async () => {
   const worker = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
   for (const key of ["h-7", "h-3", "h-1", "hari-h", "h-2-jam", "h-30-menit", "test"]) {
-    const file = new URL(`../public/assets/audio/reminder-${key}.mp3`, import.meta.url);
+    const filename = key === "test" ? "reminder-test-pengantin.mp3" : `reminder-${key}.mp3`;
+    const file = new URL(`../public/assets/audio/${filename}`, import.meta.url);
     assert.ok((await stat(file)).size > 1000, `${key} voice recording exists`);
-    assert.ok(worker.includes(`/assets/audio/reminder-${key}.mp3`), `${key} recording is cached offline`);
+    assert.ok(worker.includes(`/assets/audio/${filename}`), `${key} recording is cached offline`);
   }
 });

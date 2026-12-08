@@ -36,7 +36,7 @@ test("VAPID public key API returns public key when configured", async () => {
 });
 
 test("test notification requires a subscription owned by this device", async () => {
-  const response = await call("/api/reminders/test", { javar: makeDb(), VAPID_PUBLIC_KEY: "public", VAPID_PRIVATE_KEY: "private" }, { method: "POST", headers: { "content-type": "application/json", origin: "https://wedding.test" }, body: JSON.stringify({ endpoint: "https://fcm.googleapis.com/fcm/send/not-found" }) });
+  const response = await call("/api/reminders/test", { javar: makeDb(), VAPID_PUBLIC_KEY: "public", VAPID_PRIVATE_KEY: "private" }, { method: "POST", headers: { "content-type": "application/json", origin: "https://wedding.test" }, body: JSON.stringify({ endpoint: "https://fcm.googleapis.com/fcm/send/not-found", requestId: "123e4567-e89b-12d3-a456-426614174000" }) });
   assert.equal(response.status, 404);
 });
 
@@ -53,7 +53,7 @@ test("test push membentuk Web Push terenkripsi dan mengembalikan sukses", async 
   const db = { prepare(sql) { let args=[]; return { bind(...values) { args=values; return this; }, async first() { if (sql.includes("FROM push_subscriptions")) return row; return null; }, async run() { return {}; }, async all() { return { results: [] }; } }; } };
   const outgoing=[];
   t.mock.method(globalThis, "fetch", async (url, init) => { outgoing.push({url,init}); return new Response(null,{status:201}); });
-  const response = await call("/api/reminders/test", { javar: db, VAPID_PUBLIC_KEY: vapidPublic, VAPID_PRIVATE_KEY: priv.d }, { method: "POST", headers: { "content-type": "application/json", origin: "https://wedding.test" }, body: JSON.stringify({ endpoint }) });
+  const response = await call("/api/reminders/test", { javar: db, VAPID_PUBLIC_KEY: vapidPublic, VAPID_PRIVATE_KEY: priv.d }, { method: "POST", headers: { "content-type": "application/json", origin: "https://wedding.test" }, body: JSON.stringify({ endpoint, requestId: "123e4567-e89b-12d3-a456-426614174000" }) });
   assert.equal(response.status, 202);
   assert.equal((await response.json()).ok, true);
   assert.equal(outgoing.length, 1);

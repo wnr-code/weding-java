@@ -4,11 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#f6efe1" />
+  <meta name="application-name" content="Generator Tamu" />
+  <meta name="apple-mobile-web-app-title" content="Generator Tamu" />
   <meta name="robots" content="noindex, nofollow" />
   <title>Generator Undangan Tamu · Ja’far &amp; Iklimah</title>
   <meta name="description" content="Buat pesan dan tautan undangan pribadi untuk banyak tamu. Bekerja offline, data diproses di perangkat Anda." />
   <link rel="icon" href="/assets/img/ikon/mempelai-baru-192.png" type="image/png" />
   <link rel="manifest" href="/generator/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/assets/img/pwa/ornamen-192.png" />
   <link rel="stylesheet" href="/assets/css/generator.css?v=generator-6" />
   <script defer src="/assets/js/vendor/xlsx.full.min.js"></script>
   <script defer src="/assets/js/generator.js?v=generator-7"></script>
@@ -21,8 +24,8 @@
       <h1>Generator Undangan <em>Tamu</em></h1>
       <p>Buat pesan personal untuk banyak tamu sekaligus. Daftar nama diproses hanya di perangkat ini—tidak diunggah ke server.</p>
       <div class="offline-pill"><span></span> Bisa digunakan offline setelah halaman ini terbuka sekali saat online</div>
-      <button id="install-app" class="install-button" type="button">Pasang Generator di Perangkat</button>
-      <dialog id="install-help" class="install-help"><form method="dialog"><button class="install-help__close" aria-label="Tutup">×</button></form><h2>Pasang Generator Tamu</h2><p><strong>Android / Chrome:</strong> pilih tombol pasang atau menu ⋮ → <em>Instal aplikasi</em> / <em>Tambahkan ke layar utama</em>.</p><p><strong>iPhone / Safari:</strong> ketuk ikon Bagikan browser, lalu pilih <em>Tambahkan ke Layar Utama</em>.</p><p>Setelah halaman terbuka saat online dan tersimpan, generator serta fitur impor Excel dapat digunakan offline. File dan nama tetap berada di perangkat Anda.</p></dialog>
+      <button id="install-app" class="install-button" type="button">Pasang Generator Tamu (aplikasi terpisah)</button>
+      <dialog id="install-help" class="install-help"><form method="dialog"><button class="install-help__close" aria-label="Tutup">×</button></form><h2>Pasang Generator Tamu</h2><p>Aplikasi ini terpisah dari undangan umum. Di layar utama ponsel, namanya akan tampil sebagai <strong>Generator Tamu</strong> dengan ikon berbeda dari aplikasi undangan Ja’far &amp; Iklimah.</p><p><strong>Android / Chrome:</strong> pilih tombol pasang atau menu ⋮ → <em>Instal aplikasi</em> / <em>Tambahkan ke layar utama</em>.</p><p><strong>iPhone / Safari:</strong> ketuk ikon Bagikan browser, lalu pilih <em>Tambahkan ke Layar Utama</em>.</p><p>Setelah halaman terbuka saat online dan tersimpan, generator serta fitur impor Excel dapat digunakan offline. File dan nama tetap berada di perangkat Anda.</p></dialog>
     </section>
 
     <section class="panel">
@@ -53,7 +56,7 @@
         <nav id="result-pages" class="result-pages" aria-label="Halaman hasil" hidden><button id="page-prev" class="secondary" type="button">← Sebelumnya</button><span id="page-label"></span><button id="page-next" class="secondary" type="button">Berikutnya →</button></nav>
       </div>
     </section>
-    <footer><a href="/">← Kembali ke undangan utama</a><p>Nama dan pesan tidak disimpan maupun dikirim ke server. Periksa tautan sebelum membagikan.</p><small>Pembaca berkas Excel: SheetJS Community Edition · Apache License 2.0</small></footer>
+    <footer><a href="/">← Kembali ke undangan utama</a><p>Daftar nama disimpan di perangkat ini. Nama dan pesan tidak dikirim ke server. Periksa tautan sebelum membagikan.</p><small>Pembaca berkas Excel: SheetJS Community Edition · Apache License 2.0</small></footer>
   </main>
   <script>
     if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

@@ -1,3 +1,8 @@
+const tahunHakCipta = document.querySelector('[data-copyright-year]');
+if (tahunHakCipta) {
+  tahunHakCipta.textContent = new Intl.DateTimeFormat('en', { timeZone: 'Asia/Jakarta', year: 'numeric' }).format(new Date());
+}
+
 if (document.querySelector('[data-site-clock]')) {
   const format = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',

@@ -5,6 +5,14 @@ import vm from 'node:vm';
 
 const read = (path) => readFile(new URL(`../public/${path}`, import.meta.url));
 
+test('tahun hak cipta mengikuti tahun berjalan Asia/Jakarta', async () => {
+  const page = await read('index.html').then(String);
+  const script = await read('assets/js/footer.js').then(String);
+  assert.match(page, /©<time data-copyright-year>2026<\/time>/);
+  assert.match(script, /timeZone: 'Asia\/Jakarta', year: 'numeric'/);
+  assert.match(script, /tahunHakCipta\.textContent = new Intl\.DateTimeFormat/);
+});
+
 test('manifest PWA dan ikon cocok, terhubung dari kedua halaman', async () => {
   const manifest = JSON.parse(await read('manifest.webmanifest'));
   assert.equal(manifest.display, 'standalone');

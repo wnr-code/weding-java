@@ -51,14 +51,17 @@ test("test push membentuk Web Push terenkripsi dan mengembalikan sukses", async 
   const endpoint = "https://fcm.googleapis.com/fcm/send/opaque-device-endpoint";
   const row = { endpoint, p256dh, auth: randomBytes(16).toString("base64url") };
   const db = { prepare(sql) { let args=[]; return { bind(...values) { args=values; return this; }, async first() { if (sql.includes("FROM push_subscriptions")) return row; return null; }, async run() { return {}; }, async all() { return { results: [] }; } }; } };
-  let outgoing;
-  t.mock.method(globalThis, "fetch", async (url, init) => { outgoing={url,init}; return new Response(null,{status:201}); });
+  const outgoing=[];
+  t.mock.method(globalThis, "fetch", async (url, init) => { outgoing.push({url,init}); return new Response(null,{status:201}); });
   const response = await call("/api/reminders/test", { javar: db, VAPID_PUBLIC_KEY: vapidPublic, VAPID_PRIVATE_KEY: priv.d }, { method: "POST", headers: { "content-type": "application/json", origin: "https://wedding.test" }, body: JSON.stringify({ endpoint }) });
   assert.equal(response.status, 202);
   assert.equal((await response.json()).ok, true);
-  assert.equal(outgoing.url, endpoint);
-  assert.match(outgoing.init.headers.authorization, /vapid/);
-  assert.equal(outgoing.init.headers["content-encoding"], "aes128gcm");
+  assert.equal(outgoing.length, 2);
+  assert.equal(outgoing[0].url, endpoint);
+  assert.match(outgoing[0].init.headers.authorization, /vapid/);
+  assert.equal(outgoing[0].init.body, undefined);
+  assert.equal(outgoing[1].init.body.byteLength, 4096);
+  assert.equal(outgoing[1].init.headers["content-encoding"], "aes128gcm");
 });
 
 test("subscription accepts only same-origin requests and trusted push services", async () => {

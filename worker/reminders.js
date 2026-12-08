@@ -1,4 +1,4 @@
-import { buildPushPayload } from "@block65/webcrypto-web-push";
+import { buildPushPayload, vapidHeaders } from "@block65/webcrypto-web-push";
 
 const EVENT = new Date("2027-01-03T08:00:00+07:00");
 export const AGENDA = [
@@ -56,20 +56,29 @@ export async function sendTestReminder(request, env, json, cors, now = new Date(
   if (last && now.getTime() - Date.parse(last.sent_at) < 60000) return json({ ok: false, error: "Tunggu satu menit sebelum mengirim tes lagi." }, 429, cors);
   await env.javar.prepare("INSERT INTO push_test_cooldowns(endpoint,sent_at) VALUES(?,?) ON CONFLICT(endpoint) DO UPDATE SET sent_at=excluded.sent_at").bind(endpoint, now.toISOString()).run();
   try {
-    const init = await buildPushPayload({ data: jsonBody("Tes pengingat Wedding CGS", "Notifikasi berhasil sampai di perangkat ini. Pengingat acara akan dikirim sesuai jadwal.", "test"), options: { ttl: 60 } }, { endpoint: subscription.endpoint, expirationTime: null, keys: { p256dh: subscription.p256dh, auth: subscription.auth } }, { subject: env.VAPID_SUBJECT || "mailto:admin@wedding.cgs.my.id", publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY });
+    const vapid = { subject: env.VAPID_SUBJECT || "mailto:admin@wedding.cgs.my.id", publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY };
+    // Probe without a payload separates endpoint/SW delivery from payload decryption.
+    const probeHeaders = await vapidHeaders(subscription, vapid);
+    const probe = await fetch(subscription.endpoint, { ...probeHeaders, method: "POST", headers: { ...probeHeaders.headers, ttl: "60" } });
+    if (!probe.ok) {
+      if (probe.status === 404 || probe.status === 410) await env.javar.prepare("DELETE FROM push_subscriptions WHERE endpoint=?").bind(endpoint).run();
+      console.error("Push probe ditolak", probe.status);
+      return json({ ok: false, error: `Push probe ditolak (kode ${probe.status}). Langganan mungkin kedaluwarsa.` }, 502, cors);
+    }
+    const init = await buildPushPayload({ data: jsonBody("Tes pengingat Wedding CGS", "Notifikasi terenkripsi berhasil sampai. Pengingat acara akan dikirim sesuai jadwal.", "test"), options: { ttl: 60 } }, { endpoint: subscription.endpoint, expirationTime: null, keys: { p256dh: subscription.p256dh, auth: subscription.auth } }, vapid);
     const response = await fetch(subscription.endpoint, init);
     if (response.status === 404 || response.status === 410) {
       await env.javar.prepare("DELETE FROM push_subscriptions WHERE endpoint=?").bind(endpoint).run();
       return json({ ok: false, error: "Langganan notifikasi sudah kedaluwarsa. Aktifkan ulang." }, 410, cors);
     }
     if (!response.ok) {
-      console.error("Push service menolak notifikasi tes", response.status);
-      return json({ ok: false, error: `Layanan push menolak notifikasi (kode ${response.status}). Periksa izin notifikasi perangkat.` }, 502, cors);
+      console.error("Push terenkripsi ditolak", response.status);
+      return json({ ok: false, error: `Push terenkripsi ditolak (kode ${response.status}).` }, 502, cors);
     }
     return json({ ok: true }, 202, cors);
   } catch (error) {
     console.error("Test push gagal", error);
-    return json({ ok: false, error: "Notifikasi percobaan gagal dikirim." }, 502, cors);
+    return json({ ok: false, error: "Notifikasi percobaan gagal dibuat atau dikirim." }, 502, cors);
   }
 }
 

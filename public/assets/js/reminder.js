@@ -62,12 +62,14 @@
     } catch (error) { setStatus(error.message || 'Pengingat belum bisa diaktifkan.'); }
     finally { button.disabled = false; }
   });
-  function tungguKonfirmasiPush(timeout = 12000) {
+  function tungguKonfirmasiPush(timeout = 20000) {
     return new Promise((resolve) => {
-      const timer = setTimeout(() => { navigator.serviceWorker.removeEventListener('message', handler); resolve(false); }, timeout);
+      const received = new Set();
+      const timer = setTimeout(() => { navigator.serviceWorker.removeEventListener('message', handler); resolve(received); }, timeout);
       const handler = (event) => {
-        if (event.data?.type !== 'WEDDING_REMINDER' || event.data?.key !== 'test') return;
-        clearTimeout(timer); navigator.serviceWorker.removeEventListener('message', handler); resolve(true);
+        if (event.data?.type !== 'WEDDING_REMINDER' || !['probe', 'test'].includes(event.data?.key)) return;
+        received.add(event.data.key);
+        if (received.size === 2) { clearTimeout(timer); navigator.serviceWorker.removeEventListener('message', handler); resolve(received); }
       };
       navigator.serviceWorker.addEventListener('message', handler);
     });
@@ -93,15 +95,18 @@
       }
       const result = await response.json();
       if (!response.ok) throw new Error(`${result.error || `Push gagal (HTTP ${response.status}).`} ${await tesLokalJikaPushGagal()}`);
-      if (await konfirmasiPush) setStatus('Push benar-benar sampai ke browser. Periksa notifikasi HP; jika tak terlihat, cek izin Chrome di pengaturan Android.');
-      else setStatus(`Server menerima tes, tetapi browser belum mengonfirmasi push. ${await tesLokalJikaPushGagal()} Periksa izin notifikasi Chrome dan internet HP.`);
+      const diterima = await konfirmasiPush;
+      if (diterima.has('probe') && diterima.has('test')) setStatus('Probe dan push terenkripsi sampai ke browser. Jika banner tidak terlihat, cek izin notifikasi Chrome/Android.');
+      else if (diterima.has('probe')) setStatus(`Push dasar sampai, tetapi push terenkripsi tidak dikonfirmasi. ${await tesLokalJikaPushGagal()} Ini mengarah ke masalah kunci/payload push.`);
+      else if (diterima.has('test')) setStatus('Push terenkripsi sampai ke browser. Jika notifikasi tidak terlihat, cek izin Chrome/Android.');
+      else setStatus(`Server menerima tes, tetapi browser tidak mengonfirmasi push. ${await tesLokalJikaPushGagal()} Probe dasar dan terenkripsi sama-sama belum sampai.`);
     } catch (error) { setStatus(error.message || 'Notifikasi percobaan gagal dikirim.'); }
     finally { setTimeout(() => { testButton.disabled = false; }, 60000); }
   });
   navigator.serviceWorker?.addEventListener('message', (event) => {
-    if (event.data?.type !== 'WEDDING_REMINDER' || !voiceToggle.checked || document.visibilityState !== 'visible') return;
+    if (event.data?.type !== 'WEDDING_REMINDER' || event.data?.key === 'probe' || !voiceToggle.checked || document.visibilityState !== 'visible') return;
     const allowed = ['h-7', 'h-3', 'h-1', 'hari-h', 'h-2-jam', 'h-30-menit', 'test'];
-    const key = allowed.includes(event.data.key) ? event.data.key : 'h-1';
+    const key = event.data.key === 'probe' ? 'test' : (allowed.includes(event.data.key) ? event.data.key : 'h-1');
     const voice = new Audio(`/assets/audio/reminder-${key}.mp3`);
     voice.play().catch(() => setStatus('Notifikasi masuk. Jika audio otomatis diblokir, ketuk Dengarkan contoh Voice di pengingat.'));
   });

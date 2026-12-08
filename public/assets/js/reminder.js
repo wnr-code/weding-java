@@ -75,7 +75,7 @@
         setStatus('Izin disetujui dan perangkat terdaftar. Mengirim satu tes notifikasi…');
         try {
           const reached = await kirimTesPush(subscription.endpoint);
-          setStatus(reached ? 'Pengingat aktif. Satu notifikasi tes sudah ditampilkan; jadwal berikutnya berjalan otomatis.' : 'Perangkat terdaftar dan server menerima tes, tetapi browser belum mengonfirmasi tampilnya notifikasi. Periksa izin notifikasi Android/Chrome dan setelan Jangan Ganggu.');
+          setStatus(reached ? `${reached.title} — ${reached.body}${reached.displayRegistered ? ' (terdaftar di notifikasi browser).' : ` (gagal dibuat di browser: ${reached.displayError || 'tidak terkonfirmasi'}).`}` : 'Push tidak mencapai service worker dalam 15 detik.');
         } catch (testError) {
           setStatus(`Perangkat terdaftar, tetapi tes push gagal: ${testError.message} Coba tombol tes lagi setelah memeriksa koneksi.`);
         }
@@ -102,7 +102,7 @@
       let diterima;
       try { diterima = await kirimTesPush(subscription.endpoint); }
       catch (error) { throw new Error(`Tes push gagal: ${error.message}`); }
-      if (diterima) setStatus(`${diterima.title || 'Pengingat acara'} — ${diterima.body || 'Push diterima.'}`);
+      if (diterima) setStatus(`${diterima.title || 'Pengingat acara'} — ${diterima.body || 'Push diterima.'}${diterima.displayRegistered ? ' (terdaftar di notifikasi browser).' : ` (gagal dibuat di browser: ${diterima.displayError || 'tidak terkonfirmasi'}).`}`);
       else {
         const guide = document.querySelector('.reminder-guide');
         if (guide) guide.open = true;
@@ -113,7 +113,7 @@
   });
   navigator.serviceWorker?.addEventListener('message', (event) => {
     if (event.data?.type !== 'WEDDING_REMINDER' || event.data?.key === 'probe') return;
-    latestPushMessage = `${event.data.title || 'Pengingat acara'} — ${event.data.body || 'Anda menerima pengingat acara.'}`;
+    latestPushMessage = `${event.data.title || 'Pengingat acara'} — ${event.data.body || 'Anda menerima pengingat acara.'}${event.data.displayRegistered ? ' (terdaftar di notifikasi browser).' : ` (notifikasi gagal dibuat: ${event.data.displayError || 'belum terkonfirmasi'}).`}`;
     if (document.visibilityState === 'visible') setStatus(latestPushMessage);
     if (!voiceToggle.checked || document.visibilityState !== 'visible') return;
     const allowed = ['h-7', 'h-3', 'h-1', 'hari-h', 'h-2-jam', 'h-30-menit', 'test'];

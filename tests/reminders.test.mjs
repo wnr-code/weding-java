@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, randomBytes } from "node:crypto";
 import worker from "../worker/index.js";
-import { AGENDA } from "../worker/reminders.js";
+import { AGENDA, sendDueReminders } from "../worker/reminders.js";
 
 const makeDb = () => {
   const rows = [];
@@ -21,6 +21,40 @@ test("jadwal pengingat mencakup enam waktu yang disepakati pada WIB", () => {
   assert.equal(AGENDA[3].at.toISOString(), "2027-01-02T22:00:00.000Z");
   assert.equal(AGENDA[4].at.toISOString(), "2027-01-02T23:00:00.000Z");
   assert.equal(AGENDA[5].at.toISOString(), "2027-01-03T00:30:00.000Z");
+});
+
+test("jadwal mendekati waktu kirim satu push tepat waktu dan mencegah duplikat", async (t) => {
+  const endpoint = "https://fcm.googleapis.com/fcm/send/schedule-device";
+  const decode = (value) => Buffer.from(value, "base64url");
+  const pair = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+  const publicJwk = pair.publicKey.export({ format: "jwk" });
+  const vapidPublic = Buffer.concat([Buffer.from([4]), decode(publicJwk.x), decode(publicJwk.y)]).toString("base64url");
+  const vapidPrivate = pair.privateKey.export({ format: "jwk" }).d;
+  const subJwk = generateKeyPairSync("ec", { namedCurve: "prime256v1" }).publicKey.export({ format: "jwk" });
+  const p256dh = Buffer.concat([Buffer.from([4]), decode(subJwk.x), decode(subJwk.y)]).toString("base64url");
+  const auth = randomBytes(16).toString("base64url");
+  const deliveries = new Set();
+  const db = {
+    prepare(sql) {
+      let args = [];
+      return {
+        bind(...values) { args = values; return this; },
+        async all() { return { results: [{ endpoint, p256dh, auth }] }; },
+        async first() { return sql.includes("SELECT 1 AS sent") && deliveries.has(`${args[0]}:${args[1]}`) ? { sent: 1 } : null; },
+        async run() { if (sql.includes("INSERT OR IGNORE INTO push_reminder_deliveries")) deliveries.add(`${args[0]}:${args[1]}`); return {}; },
+      };
+    },
+  };
+  const sent = [];
+  t.mock.method(globalThis, "fetch", async (url, init) => { sent.push({ url, init }); return new Response(null, { status: 201 }); });
+  const env = { javar: db, VAPID_PUBLIC_KEY: vapidPublic, VAPID_PRIVATE_KEY: vapidPrivate };
+  const target = AGENDA[0].at;
+  assert.deepEqual(await sendDueReminders(env, new Date(target.getTime() - 1)), { sent: 0 });
+  assert.deepEqual(await sendDueReminders(env, new Date(target.getTime() + 60000)), { sent: 1 });
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].url, endpoint);
+  assert.deepEqual(await sendDueReminders(env, new Date(target.getTime() + 120000)), { sent: 0 });
+  assert.equal(sent.length, 1, "the same device and schedule must not receive a duplicate");
 });
 
 test("VAPID public key API reports missing configuration as disabled", async () => {

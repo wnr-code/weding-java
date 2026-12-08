@@ -9,6 +9,7 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   const sw = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
   const css = await readFile(new URL("../public/assets/css/style.css", import.meta.url), "utf8");
   const reminders = await readFile(new URL("../worker/reminders.js", import.meta.url), "utf8");
+  const wrangler = await readFile(new URL("../wrangler.toml", import.meta.url), "utf8");
   assert.match(page, /id="reminder-float"/);
   assert.match(page, /assets\/img\/ikon\/pengingat\.png/);
   assert.match(page, /<dialog class="reminder-dialog"/);
@@ -31,8 +32,10 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(js, /async function kirimTesPush\(endpoint\)/);
   assert.match(js, /crypto\.randomUUID\(\)/);
   assert.match(js, /event\.data\?\.requestId !== requestId/);
-  assert.match(sw, /requestId: payload\.data\?\.requestId/);
+  assert.match(sw, /const requestId = payload\.data\?\.requestId/);
+  assert.match(sw, /getNotifications\(\{ tag: options\.tag \}\)/);
   assert.match(reminders, /requestId/);
+  assert.match(wrangler, /crons = \["\* \* \* \* \*"\]/);
   assert.match(js, /Mengirim satu tes notifikasi/);
   assert.match(js, /diterima\.title \|\| 'Pengingat acara'/);
   assert.match(js, /api\/reminders\/test/);
@@ -62,13 +65,17 @@ test("service worker benar-benar membuat notifikasi push dan mengirim teks tes k
   const handlers = new Map();
   const shown = [];
   const messages = [];
+  let failDisplay = false;
   const clients = [
     { postMessage(message) { messages.push({ client: "web", message }); } },
     { postMessage(message) { messages.push({ client: "pwa", message }); } },
   ];
   const self = {
     addEventListener(type, handler) { handlers.set(type, handler); },
-    registration: { async showNotification(title, options) { shown.push({ title, options }); } },
+    registration: {
+      async showNotification(title, options) { if (failDisplay) throw new Error("device notification rejected"); shown.push({ title, options }); },
+      async getNotifications({ tag }) { return shown.filter((notification) => notification.options.tag === tag).map((notification) => ({ tag })); },
+    },
     clients: { async matchAll() { return clients; } },
     location: { origin: "https://wedding.test" },
   };
@@ -85,7 +92,16 @@ test("service worker benar-benar membuat notifikasi push dan mengirim teks tes k
   assert.equal(shown[0].options.tag, "tes-unik");
   assert.equal(shown[0].options.renotify, true);
   assert.equal(messages.length, 2);
+  assert.equal(messages[0].message.displayRegistered, true);
   assert.deepEqual(messages.map(({ message }) => message.requestId), ["123e4567-e89b-12d3-a456-426614174000", "123e4567-e89b-12d3-a456-426614174000"]);
+  failDisplay = true;
+  handlers.get("push")({
+    data: { json: () => ({ title: "Tes gagal", body: "Isi gagal", tag: "gagal", data: { reminderKey: "test", requestId: "123e4567-e89b-12d3-a456-426614174001" } }) },
+    waitUntil(promise) { work = promise; },
+  });
+  await work;
+  assert.equal(messages[2].message.displayRegistered, false);
+  assert.equal(messages[2].message.displayError, "device notification rejected");
 });
 
 test("voice reminder memuat rekaman Indonesia untuk seluruh jadwal dan contoh", async () => {

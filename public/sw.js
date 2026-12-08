@@ -39,9 +39,19 @@ self.addEventListener('push', (event) => {
   event.waitUntil((async () => {
     const title = payload.title || (probe ? 'Tes koneksi notifikasi' : 'Pengingat Pernikahan');
     const options = { body: payload.body || (probe ? 'Push tanpa payload berhasil mencapai service worker.' : 'Pengingat acara pernikahan Ja’far & Iklimah.'), icon: '/assets/img/pwa/ukiran-emas-192.png', badge: '/assets/img/pwa/ukiran-emas-192.png', tag: payload.tag || 'wedding-reminder-test', data: payload.data || { url: '/', reminderKey: 'test' }, renotify: payload.renotify === true, requireInteraction: true };
-    await self.registration.showNotification(title, options);
+    const key = probe ? 'probe' : (payload.data?.reminderKey || 'test');
+    const requestId = payload.data?.requestId || null;
+    let displayRegistered = false;
+    let displayError = '';
+    try {
+      await self.registration.showNotification(title, options);
+      const active = await self.registration.getNotifications({ tag: options.tag });
+      displayRegistered = active.some((notification) => notification.tag === options.tag);
+    } catch (error) {
+      displayError = String(error?.message || error);
+    }
     const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const client of clients) client.postMessage({ type: 'WEDDING_REMINDER', title, body: options.body, key: probe ? 'probe' : (payload.data?.reminderKey || 'test'), requestId: payload.data?.requestId || null });
+    for (const client of clients) client.postMessage({ type: 'WEDDING_REMINDER', title, body: options.body, key, requestId, displayRegistered, displayError });
   })());
 });
 self.addEventListener('notificationclick', (event) => {

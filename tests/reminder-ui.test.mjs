@@ -59,7 +59,7 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(sw, /addEventListener\('push'/);
   assert.match(sw, /client\.postMessage\(\{ type: 'WEDDING_REMINDER'/);
   assert.match(sw, /renotify: payload\.renotify === true/);
-  assert.match(sw, /requireInteraction: true/);
+  assert.match(sw, /requireInteraction: true, silent: false, vibrate: \[250, 100, 250\]/);
   assert.match(reminders, /wedding-reminder-test-\$\{now\.getTime\(\)\}/);
 });
 
@@ -94,6 +94,8 @@ test("service worker benar-benar membuat notifikasi push dan mengirim teks tes k
   assert.equal(shown[0].options.body, "Isi pesan tes");
   assert.equal(shown[0].options.tag, "tes-unik");
   assert.equal(shown[0].options.renotify, true);
+  assert.equal(shown[0].options.silent, false);
+  assert.deepEqual(Array.from(shown[0].options.vibrate), [250, 100, 250]);
   assert.equal(messages.length, 2);
   assert.equal(messages[0].message.displayRegistered, true);
   assert.deepEqual(messages.map(({ message }) => message.requestId), ["123e4567-e89b-12d3-a456-426614174000", "123e4567-e89b-12d3-a456-426614174000"]);

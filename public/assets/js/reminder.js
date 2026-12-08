@@ -104,7 +104,8 @@
     if (event.data?.type !== 'WEDDING_REMINDER' || event.data?.key === 'probe' || !voiceToggle.checked || document.visibilityState !== 'visible') return;
     const allowed = ['h-7', 'h-3', 'h-1', 'hari-h', 'h-2-jam', 'h-30-menit', 'test'];
     const key = event.data.key === 'probe' ? 'test' : (allowed.includes(event.data.key) ? event.data.key : 'h-1');
-    const voice = new Audio(`/assets/audio/reminder-${key}.mp3`);
+    const voiceFile = key === 'test' ? 'reminder-test-pengantin.mp3' : `reminder-${key}.mp3`;
+    const voice = new Audio(`/assets/audio/${voiceFile}`);
     voice.play().catch(() => setStatus('Notifikasi masuk. Jika audio otomatis diblokir, ketuk Dengarkan contoh narasi.'));
   });
   update();

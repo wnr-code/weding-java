@@ -76,6 +76,20 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(reminders, /wedding-reminder-test-\$\{now\.getTime\(\)\}/);
 });
 
+test("pintasan halaman ucapan tersusun dalam panel samping yang dapat ditutup dan dibuka", async () => {
+  const page = await readFile(new URL("../public/ucapan/index.html", import.meta.url), "utf8");
+  const css = await readFile(new URL("../public/assets/css/style.css", import.meta.url), "utf8");
+  const js = await readFile(new URL("../public/assets/js/quick-actions.js", import.meta.url), "utf8");
+  assert.match(page, /<aside class="quick-actions"[^>]*aria-label="Pintasan undangan"/);
+  assert.match(page, /id="quickActionsToggle"[^>]*aria-expanded="true"[^>]*aria-controls="quickActionsItems"/);
+  for (const id of ["hadiahFloat", "kehadiranFloat", "reminder-float", "bagikanUcapan"]) assert.match(page, new RegExp(`id="${id}"`));
+  assert.match(css, /\.page-ucapan \.quick-actions\{position:fixed/);
+  assert.match(css, /\.quick-actions\[data-collapsed="true"\]\{transform:translateX/);
+  assert.match(css, /\.quick-actions__toggle svg\{[^}]*stroke:[^;]+/);
+  assert.match(js, /wedding:quick-actions-collapsed/);
+  assert.match(js, /aria-expanded/);
+});
+
 test("service worker benar-benar membuat notifikasi push dan mengirim teks tes ke tab/PWA", async () => {
   const source = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
   const handlers = new Map();

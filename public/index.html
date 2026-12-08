@@ -308,6 +308,10 @@
               <label><input id="reminder-voice" type="checkbox" /> Bacakan pengingat saat halaman terbuka</label>
               <button class="btn btn--ghost" id="reminder-voice-preview" type="button">Dengarkan contoh narasi</button>
             </div>
+            <div id="reminder-push-banner" class="reminder-push-banner" role="status" aria-live="assertive" hidden>
+              <span class="reminder-push-banner__icon" aria-hidden="true">🔔</span>
+              <span class="reminder-push-banner__copy"><strong id="reminder-push-title"></strong><span id="reminder-push-body"></span></span>
+            </div>
             <p id="reminder-status" class="reminder-dialog__status" role="status" aria-live="polite">Notifikasi akan dikirim sesuai jadwal setelah diaktifkan.</p>
             <details class="reminder-guide">
               <summary>Jika notifikasi belum terlihat</summary>
@@ -504,7 +508,7 @@
   </noscript>
 
   <script type="module" src="assets/js/app.js?v=dock-112"></script>
-  <script defer src="/assets/js/reminder.js?v=19"></script>
+  <script defer src="/assets/js/reminder.js?v=20"></script>
   <script type="module" src="/assets/js/footer.js?v=76"></script>
   <script type="module" src="/assets/js/sheets.js"></script>
   <script type="module" src="/assets/js/bagikan.js?v=pesan-117"></script>

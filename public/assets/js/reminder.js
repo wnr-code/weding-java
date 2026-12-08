@@ -4,6 +4,9 @@
   const testPanel = document.querySelector('#reminder-test-panel');
   const dialog = document.querySelector('#reminder-dialog');
   const status = document.querySelector('#reminder-status');
+  const pushBanner = document.querySelector('#reminder-push-banner');
+  const pushTitle = document.querySelector('#reminder-push-title');
+  const pushBody = document.querySelector('#reminder-push-body');
   document.querySelector('#reminder-float')?.addEventListener('click', () => dialog.showModal());
   document.querySelector('#reminder-close')?.addEventListener('click', () => dialog.close());
   document.querySelector('#reminder-voice-preview')?.addEventListener('click', () => {
@@ -114,7 +117,12 @@
   navigator.serviceWorker?.addEventListener('message', (event) => {
     if (event.data?.type !== 'WEDDING_REMINDER' || event.data?.key === 'probe') return;
     latestPushMessage = `${event.data.title || 'Pengingat acara'} — ${event.data.body || 'Anda menerima pengingat acara.'}${event.data.displayRegistered ? ' (terdaftar di notifikasi browser).' : ` (notifikasi gagal dibuat: ${event.data.displayError || 'belum terkonfirmasi'}).`}`;
-    if (document.visibilityState === 'visible') setStatus(latestPushMessage);
+    if (document.visibilityState === 'visible') {
+      pushTitle.textContent = event.data.title || 'Pengingat acara';
+      pushBody.textContent = event.data.body || 'Anda menerima pengingat acara.';
+      pushBanner.hidden = false;
+      setStatus(event.data.displayRegistered ? 'Push diterima; notifikasi tercatat di browser.' : `Push diterima, tetapi notifikasi tidak tercatat: ${event.data.displayError || 'tidak diketahui'}.`);
+    }
     if (!voiceToggle.checked || document.visibilityState !== 'visible') return;
     const allowed = ['h-7', 'h-3', 'h-1', 'hari-h', 'h-2-jam', 'h-30-menit', 'test'];
     const key = event.data.key === 'probe' ? 'test' : (allowed.includes(event.data.key) ? event.data.key : 'h-1');

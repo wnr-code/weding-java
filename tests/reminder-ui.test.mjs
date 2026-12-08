@@ -16,6 +16,9 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(page, /id="reminder-close"[^>]*aria-label="Tutup pengingat"><img class="gold-icon" src="\/assets\/img\/ikon\/tutup\.webp"/);
   assert.match(css, /@keyframes reminderSlideDown\{from\{transform:translateY\(-100%\)\}/);
   assert.match(page, /id="reminder-test-panel"[^>]*hidden/);
+  assert.match(page, /id="reminder-push-banner"[^>]*aria-live="assertive" hidden/);
+  assert.match(js, /pushBanner\.hidden = false/);
+  assert.match(css, /\.reminder-push-banner\[hidden\]\{display:none\}/);
   assert.match(page, /Dengarkan contoh narasi/);
   assert.doesNotMatch(page, /class="reminder-card/);
   assert.match(css, /\.reminder-float\{position:fixed/);

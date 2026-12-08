@@ -9,9 +9,9 @@
   <meta name="description" content="Buat pesan dan tautan undangan pribadi untuk banyak tamu. Bekerja offline, data diproses di perangkat Anda." />
   <link rel="icon" href="/assets/img/ikon/mempelai-baru-192.png" type="image/png" />
   <link rel="manifest" href="/generator/manifest.webmanifest" />
-  <link rel="stylesheet" href="/assets/css/generator.css?v=generator-4" />
+  <link rel="stylesheet" href="/assets/css/generator.css?v=generator-6" />
   <script defer src="/assets/js/vendor/xlsx.full.min.js"></script>
-  <script defer src="/assets/js/generator.js?v=generator-4"></script>
+  <script defer src="/assets/js/generator.js?v=generator-7"></script>
 </head>
 <body>
   <header class="topbar"><a href="/" class="brand" aria-label="Kembali ke undangan"><span class="brand__mark">✿</span><span>Ja’far <i>&amp;</i> Iklimah</span></a><a class="back-link" href="/">Kembali ke undangan <span aria-hidden="true">↗</span></a></header>
@@ -28,10 +28,10 @@
     <section class="panel">
       <div class="step"><span>01</span><div><h2>Masukkan nama tamu</h2><p>Ketik satu nama per baris, atau impor file Excel/CSV.</p></div></div>
       <label class="field-label" for="names">Daftar nama</label>
-      <textarea id="names" rows="5" placeholder="Contoh:\nBapak Ahmad sekeluarga\nIbu Siti\nAndi &amp; pasangan" spellcheck="false"></textarea>
+      <textarea id="names" rows="7" placeholder="Bpk Yono &amp; Sekeluarga&#10;Ibu Alia &amp; Ahmad&#10;Deni&#10;Anto&#10;Tino &amp; Santi" spellcheck="false"></textarea>
       <div class="upload-row"><label class="file-button" for="file">＋ Pilih Excel / CSV</label><input id="file" type="file" accept=".xlsx,.xls,.csv,.txt" /><span id="file-name">Belum ada file dipilih</span></div>
-      <p class="hint">Excel: nama tamu di kolom pertama, judul kolom boleh “Nama”. CSV: satu nama per baris. Semua proses berlangsung lokal di browser.</p>
-      <div class="count-row"><span id="count">0 nama</span><button id="clear-names" class="text-button" type="button">Hapus daftar</button></div>
+      <p class="hint">Tulis satu nama atau satu keluarga di setiap baris agar mudah dibaca. Excel: nama tamu di kolom pertama, judul kolom boleh “Nama”. CSV: satu nama per baris. Daftar tersimpan otomatis di perangkat ini sampai Anda menekan reset.</p>
+      <div class="count-row"><span id="count">0 nama</span><button id="clear-names" class="text-button" type="button">Hapus daftar / reset</button></div>
     </section>
 
     <section class="panel">
@@ -50,6 +50,7 @@
       <div id="results" class="results" hidden>
         <div class="results-head"><strong id="result-count"></strong><div><button id="copy-all" class="secondary" type="button">Salin semua</button><button id="download" class="secondary" type="button">Unduh CSV</button><button id="download-xlsx" class="secondary" type="button">Unduh Excel</button></div></div>
         <ol id="result-list"></ol>
+        <nav id="result-pages" class="result-pages" aria-label="Halaman hasil" hidden><button id="page-prev" class="secondary" type="button">← Sebelumnya</button><span id="page-label"></span><button id="page-next" class="secondary" type="button">Berikutnya →</button></nav>
       </div>
     </section>
     <footer><a href="/">← Kembali ke undangan utama</a><p>Nama dan pesan tidak disimpan maupun dikirim ke server. Periksa tautan sebelum membagikan.</p><small>Pembaca berkas Excel: SheetJS Community Edition · Apache License 2.0</small></footer>

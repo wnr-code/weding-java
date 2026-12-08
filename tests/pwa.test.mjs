@@ -29,6 +29,10 @@ test('generator tamu tersedia offline dengan parser Excel lokal dan input lokal 
   assert.match(script, /markDone\('copy'\)/);
   assert.match(script, /markDone\('share-opened'\)/);
   assert.match(script, /navigator\.share/);
+  assert.match(script, /localStorage\.setItem\(NAMES_KEY/);
+  assert.match(script, /localStorage\.removeItem\(NAMES_KEY/);
+  assert.match(script, /PER_HALAMAN = 50/);
+  assert.match(script, /BATAS_TAMU = 10000/);
   assert.match(script, /XLSX\.read/);
   assert.doesNotMatch(script, /fetch\s*\(/);
   assert.ok((await read('assets/js/vendor/xlsx.full.min.js')).length > 100_000);
@@ -63,7 +67,7 @@ test('service worker menampilkan fallback saat offline tanpa menyentuh API', asy
     URL, Response,
     self: { location: { origin }, addEventListener: (name, fn) => { handlers[name] = fn; } },
     fetch: async () => { if (!online) throw new Error('offline'); return new Response('live'); },
-    caches: { open: async (key) => ({ match: async (path) => path === '/offline.html' ? offline : key === 'undangan-generator-offline-4' && path === '/generator/' ? generatorOffline : null }) },
+    caches: { open: async (key) => ({ match: async (path) => path === '/offline.html' ? offline : key === 'undangan-generator-offline-7' && path === '/generator/' ? generatorOffline : null }) },
   });
   function request(path, method = 'GET', mode = 'navigate') {
     let response;

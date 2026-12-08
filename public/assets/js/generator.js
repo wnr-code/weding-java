@@ -4,6 +4,9 @@
   const SAMPLE = `Assalamu’alaikum {nama}, kami mengundang Anda ke pernikahan Ja’far & Iklimah pada Minggu, 3 Januari 2027. Kehadiran dan doa restu Anda sangat berarti bagi kami.`;
   const CUSTOM_SAMPLE = `Assalamu’alaikum {nama},\n\nDengan hormat, kami mengundang Anda untuk hadir di acara pernikahan Ja’far & Iklimah. Merupakan kebahagiaan bagi kami apabila Anda berkenan hadir dan memberikan doa restu.\n\nMohon maaf apabila ada kekeliruan penulisan nama.`;
   const URL_DASAR = 'https://wedding.cgs.my.id/jafar&iklimah';
+  const NAMES_KEY = 'weding-java:generator:nama-tamu:v1';
+  const BATAS_TAMU = 10000;
+  const PER_HALAMAN = 50;
   const names = $('#names');
   const message = $('#message');
   const file = $('#file');
@@ -11,8 +14,16 @@
   const resultsEl = $('#results');
   const installButton = $('#install-app');
   const installHelp = $('#install-help');
+  const bersih = (v) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+  const daftarNama = () => [...new Set(names.value.split(/[\r\n]+/).map(bersih).filter(Boolean))];
+  const updateCount = () => { $('#count').textContent = `${daftarNama().length} nama`; };
   let installPrompt = null;
   let records = [];
+  let currentPage = 0;
+  try {
+    const saved = JSON.parse(localStorage.getItem(NAMES_KEY) || '[]');
+    if (Array.isArray(saved)) names.value = [...new Set(saved.map(bersih).filter(Boolean))].slice(0, BATAS_TAMU).join('\n');
+  } catch { /* Penyimpanan lokal mungkin dinonaktifkan browser. */ }
 
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault(); installPrompt = event; installButton.hidden = false;
@@ -25,12 +36,20 @@
     if (choice?.outcome === 'accepted') { installButton.textContent = 'Generator sedang dipasang…'; }
     installPrompt = null;
   });
-  const bersih = (v) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
-  const daftarNama = () => [...new Set(names.value.split(/[\r\n]+/).map(bersih).filter(Boolean))];
-  const updateCount = () => { $('#count').textContent = `${daftarNama().length} nama`; };
-
-  names.addEventListener('input', updateCount);
-  $('#clear-names').addEventListener('click', () => { names.value = ''; records = []; $('#file-name').textContent = 'Belum ada file dipilih'; updateCount(); resultsEl.hidden = true; status.textContent = 'Daftar nama dihapus.'; });
+  let saveTimer;
+  function simpanNama() {
+    clearTimeout(saveTimer);
+    try { localStorage.setItem(NAMES_KEY, JSON.stringify(daftarNama().slice(0, BATAS_TAMU))); return true; }
+    catch { status.textContent = 'Browser tidak bisa menyimpan daftar secara lokal. Coba ekspor CSV sebagai cadangan.'; return false; }
+  }
+  names.addEventListener('input', () => { updateCount(); clearTimeout(saveTimer); saveTimer = setTimeout(simpanNama, 300); resultsEl.hidden = true; });
+  window.addEventListener('pagehide', simpanNama);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') simpanNama(); });
+  $('#clear-names').addEventListener('click', () => {
+    names.value = ''; records = []; currentPage = 0;
+    try { localStorage.removeItem(NAMES_KEY); } catch { /* Tetap kosong pada halaman ini. */ }
+    $('#file-name').textContent = 'Belum ada file dipilih'; updateCount(); resultsEl.hidden = true; status.textContent = 'Daftar nama dihapus dari halaman dan penyimpanan perangkat.';
+  });
   $('#preset').addEventListener('change', () => {
     if ($('#preset').value === 'singkat') message.value = SAMPLE;
     else { message.value = CUSTOM_SAMPLE; message.focus(); }
@@ -69,8 +88,8 @@
     if (found >= 0) { col = found; nonempty.shift(); }
     const parsed = nonempty.map((r) => bersih(r[col])).filter(Boolean);
     if (!parsed.length) throw new Error('Kolom nama belum berisi data. Pastikan nama ada di kolom pertama atau kolom bernama “Nama”.');
-    names.value = [...new Set([...daftarNama(), ...parsed])].join('\n');
-    updateCount();
+    names.value = [...new Set([...daftarNama(), ...parsed])].slice(0, BATAS_TAMU).join('\n');
+    updateCount(); simpanNama();
     resultsEl.hidden = true;
     status.textContent = `${parsed.length} nama berhasil dimuat. Nama duplikat akan digabung.`;
   }
@@ -102,12 +121,17 @@
   }
   function render() {
     const list = $('#result-list'); list.replaceChildren();
-    for (const record of records) {
+    const totalPages = Math.max(1, Math.ceil(records.length / PER_HALAMAN));
+    const start = currentPage * PER_HALAMAN;
+    for (const record of records.slice(start, start + PER_HALAMAN)) {
       const li = document.createElement('li');
       const card = document.createElement('article'); card.className = 'result-card';
       const head = document.createElement('div'); head.className = 'result-card__head';
       const name = document.createElement('strong'); name.textContent = record.name;
-      const badge = document.createElement('span'); badge.className = 'result-card__badge'; badge.textContent = 'Belum dibagikan';
+      const badge = document.createElement('span'); badge.className = 'result-card__badge';
+      badge.textContent = record.done === 'copy' ? '✓ Tersalin' : record.done === 'shared' ? '✓ Dibagikan' : record.done === 'share-opened' ? '✓ Siap dibagikan' : 'Belum dibagikan';
+      if (record.done) badge.classList.add('is-done');
+      if (record.done) card.classList.add('is-done');
       const markDone = (kind) => {
         record.done = kind;
         badge.textContent = kind === 'copy' ? '✓ Tersalin' : kind === 'shared' ? '✓ Dibagikan' : '✓ Siap dibagikan';
@@ -141,14 +165,22 @@
       head.append(name, badge, copy); card.append(head, text, actions); li.append(card); list.append(li);
     }
     $('#result-count').textContent = `${records.length} pesan siap`;
+    const pager = $('#result-pages');
+    pager.hidden = totalPages <= 1;
+    $('#page-label').textContent = `Halaman ${currentPage + 1} dari ${totalPages}`;
+    $('#page-prev').disabled = currentPage <= 0;
+    $('#page-next').disabled = currentPage >= totalPages - 1;
     resultsEl.hidden = false;
   }
+  $('#page-prev').addEventListener('click', () => { if (currentPage > 0) { currentPage--; render(); } });
+  $('#page-next').addEventListener('click', () => { if (currentPage < Math.ceil(records.length / PER_HALAMAN) - 1) { currentPage++; render(); } });
   $('#generate').addEventListener('click', () => {
     const all = daftarNama();
     if (!all.length) { status.textContent = 'Masukkan nama tamu atau unggah file terlebih dahulu.'; resultsEl.hidden = true; return; }
     if (!message.value.trim()) { status.textContent = 'Isi pesan undangan terlebih dahulu.'; return; }
-    if (all.length > 1000) { status.textContent = 'Maksimal 1.000 tamu per proses agar halaman tetap ringan.'; return; }
-    records = all.map(makeRecord); render(); status.textContent = 'Selesai. Pesan dibuat di perangkat ini saja; tidak ada data yang dikirim.';
+    if (all.length > BATAS_TAMU) { status.textContent = `Maksimal ${BATAS_TAMU.toLocaleString('id-ID')} tamu per daftar.`; return; }
+    currentPage = 0;
+    records = all.map(makeRecord); render(); status.textContent = 'Selesai. Pesan dibuat di perangkat ini saja; daftar nama tersimpan di perangkat sampai Anda reset.';
   });
   async function copyText(text, button) {
     try { await navigator.clipboard.writeText(text); }
@@ -181,4 +213,5 @@
     XLSX.writeFile(workbook, 'undangan-personal.xlsx');
   });
   updateCount();
+  if (daftarNama().length) status.textContent = `Daftar ${daftarNama().length.toLocaleString('id-ID')} nama dipulihkan dari penyimpanan perangkat.`;
 })();

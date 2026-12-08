@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { generateKeyPairSync, randomBytes } from "node:crypto";
 import worker from "../worker/index.js";
 import { AGENDA } from "../worker/reminders.js";
 
@@ -39,6 +40,27 @@ test("test notification requires a subscription owned by this device", async () 
   assert.equal(response.status, 404);
 });
 
+test("test push membentuk Web Push terenkripsi dan mengembalikan sukses", async (t) => {
+  const { privateKey, publicKey } = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+  const priv = privateKey.export({ format: "jwk" });
+  const pub = publicKey.export({ format: "jwk" });
+  const decode = (value) => Buffer.from(value, "base64url");
+  const vapidPublic = Buffer.concat([Buffer.from([4]), decode(pub.x), decode(pub.y)]).toString("base64url");
+  const subPrivate = generateKeyPairSync("ec", { namedCurve: "prime256v1" }).publicKey.export({ format: "jwk" });
+  const p256dh = Buffer.concat([Buffer.from([4]), decode(subPrivate.x), decode(subPrivate.y)]).toString("base64url");
+  const endpoint = "https://fcm.googleapis.com/fcm/send/opaque-device-endpoint";
+  const row = { endpoint, p256dh, auth: randomBytes(16).toString("base64url") };
+  const db = { prepare(sql) { let args=[]; return { bind(...values) { args=values; return this; }, async first() { if (sql.includes("FROM push_subscriptions")) return row; return null; }, async run() { return {}; }, async all() { return { results: [] }; } }; } };
+  let outgoing;
+  t.mock.method(globalThis, "fetch", async (url, init) => { outgoing={url,init}; return new Response(null,{status:201}); });
+  const response = await call("/api/reminders/test", { javar: db, VAPID_PUBLIC_KEY: vapidPublic, VAPID_PRIVATE_KEY: priv.d }, { method: "POST", headers: { "content-type": "application/json", origin: "https://wedding.test" }, body: JSON.stringify({ endpoint }) });
+  assert.equal(response.status, 202);
+  assert.equal((await response.json()).ok, true);
+  assert.equal(outgoing.url, endpoint);
+  assert.match(outgoing.init.headers.authorization, /vapid/);
+  assert.equal(outgoing.init.headers["content-encoding"], "aes128gcm");
+});
+
 test("subscription accepts only same-origin requests and trusted push services", async () => {
   const db = makeDb();
   const body = { subscription: { endpoint: "https://fcm.googleapis.com/fcm/send/opaque", keys: { p256dh: "abc", auth: "xyz" } } };
@@ -47,6 +69,8 @@ test("subscription accepts only same-origin requests and trusted push services",
   const accepted = await call("/api/reminders/subscribe", { javar: db }, { method: "POST", headers: { "content-type": "application/json", origin: "https://wedding.test" }, body: JSON.stringify(body) });
   assert.equal(accepted.status, 201);
   assert.equal(db.rows.length, 1);
+  const sameSiteWithoutOrigin = await call("/api/reminders/subscribe", { javar: db }, { method: "POST", headers: { "content-type": "application/json", "sec-fetch-site": "same-origin" }, body: JSON.stringify(body) });
+  assert.equal(sameSiteWithoutOrigin.status, 201);
   const invalid = await call("/api/reminders/subscribe", { javar: db }, { method: "POST", headers: { "content-type": "application/json", origin: "https://wedding.test" }, body: JSON.stringify({ subscription: { ...body.subscription, endpoint: "https://127.0.0.1/private" } }) });
   assert.equal(invalid.status, 400);
 });

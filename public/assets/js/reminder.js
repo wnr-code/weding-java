@@ -62,15 +62,39 @@
     } catch (error) { setStatus(error.message || 'Pengingat belum bisa diaktifkan.'); }
     finally { button.disabled = false; }
   });
+  function tungguKonfirmasiPush(timeout = 12000) {
+    return new Promise((resolve) => {
+      const timer = setTimeout(() => { navigator.serviceWorker.removeEventListener('message', handler); resolve(false); }, timeout);
+      const handler = (event) => {
+        if (event.data?.type !== 'WEDDING_REMINDER' || event.data?.key !== 'test') return;
+        clearTimeout(timer); navigator.serviceWorker.removeEventListener('message', handler); resolve(true);
+      };
+      navigator.serviceWorker.addEventListener('message', handler);
+    });
+  }
+  async function tesLokalJikaPushGagal() {
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      await registration.showNotification('Tes notifikasi di perangkat', { body: 'Notifikasi lokal berfungsi. Jika push server gagal, pesan di dialog menjelaskan penyebabnya.', icon: '/assets/img/pwa/ukiran-emas-192.png', tag: 'wedding-local-diagnostic' });
+      return 'Notifikasi lokal HP berhasil.';
+    } catch { return 'Izin notifikasi Chrome/Android ditolak atau dimatikan.'; }
+  }
   testButton.addEventListener('click', async () => {
     testButton.disabled = true;
     try {
       const subscription = await loadSubscription();
-      if (!subscription) throw new Error('Aktifkan pengingat terlebih dahulu.');
-      const response = await fetch('/api/reminders/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: subscription.endpoint }) });
+      if (!subscription) throw new Error('Langganan perangkat tidak ditemukan. Aktifkan pengingat ulang.');
+      const konfirmasiPush = tungguKonfirmasiPush();
+      let response;
+      try {
+        response = await fetch('/api/reminders/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: subscription.endpoint }) });
+      } catch {
+        throw new Error(`Tidak dapat menghubungi server. ${await tesLokalJikaPushGagal()}`);
+      }
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Notifikasi percobaan gagal dikirim.');
-      setStatus('Notifikasi percobaan sudah dikirim. Periksa bilah notifikasi HP Anda.');
+      if (!response.ok) throw new Error(`${result.error || `Push gagal (HTTP ${response.status}).`} ${await tesLokalJikaPushGagal()}`);
+      if (await konfirmasiPush) setStatus('Push benar-benar sampai ke browser. Periksa notifikasi HP; jika tak terlihat, cek izin Chrome di pengaturan Android.');
+      else setStatus(`Server menerima tes, tetapi browser belum mengonfirmasi push. ${await tesLokalJikaPushGagal()} Periksa izin notifikasi Chrome dan internet HP.`);
     } catch (error) { setStatus(error.message || 'Notifikasi percobaan gagal dikirim.'); }
     finally { setTimeout(() => { testButton.disabled = false; }, 60000); }
   });

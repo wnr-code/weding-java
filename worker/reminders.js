@@ -62,7 +62,10 @@ export async function sendTestReminder(request, env, json, cors, now = new Date(
       await env.javar.prepare("DELETE FROM push_subscriptions WHERE endpoint=?").bind(endpoint).run();
       return json({ ok: false, error: "Langganan notifikasi sudah kedaluwarsa. Aktifkan ulang." }, 410, cors);
     }
-    if (!response.ok) return json({ ok: false, error: "Layanan push menolak notifikasi tes. Periksa izin notifikasi perangkat." }, 502, cors);
+    if (!response.ok) {
+      console.error("Push service menolak notifikasi tes", response.status);
+      return json({ ok: false, error: `Layanan push menolak notifikasi (kode ${response.status}). Periksa izin notifikasi perangkat.` }, 502, cors);
+    }
     return json({ ok: true }, 202, cors);
   } catch (error) {
     console.error("Test push gagal", error);

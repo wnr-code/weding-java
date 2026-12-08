@@ -76,8 +76,10 @@ export default {
     }
 
     const rute = `${request.method} ${url.pathname.replace(/\/+$/, "")}`;
-    if (["POST /api/reminders/subscribe", "POST /api/reminders/unsubscribe", "POST /api/reminders/test"].includes(rute)
-      && request.headers.get("origin") !== url.origin) return galat("Asal permintaan tidak diizinkan.", 403);
+    const rutePengingatTulis = ["POST /api/reminders/subscribe", "POST /api/reminders/unsubscribe", "POST /api/reminders/test"].includes(rute);
+    const origin = request.headers.get("origin");
+    const sameSiteFetch = request.headers.get("sec-fetch-site") === "same-origin";
+    if (rutePengingatTulis && (origin ? origin !== url.origin : !sameSiteFetch)) return galat("Asal permintaan tidak diizinkan.", 403);
 
     try {
       if (rute === "GET /api/reminders/key") return await getReminderKey(env, json, cors);

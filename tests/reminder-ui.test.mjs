@@ -5,11 +5,15 @@ import { readFile, stat } from "node:fs/promises";
 test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari dialog", async () => {
   const page = await readFile(new URL("../public/index.html", import.meta.url), "utf8");
   const js = await readFile(new URL("../public/assets/js/reminder.js", import.meta.url), "utf8");
+  const sw = await readFile(new URL("../public/sw.js", import.meta.url), "utf8");
   assert.match(page, /id="reminder-open"/);
   assert.match(page, /<dialog class="reminder-dialog"/);
   assert.match(page, /id="reminder-test"[^>]*hidden/);
   assert.doesNotMatch(page, /class="reminder-card/);
   assert.match(js, /api\/reminders\/test/);
+  assert.match(js, /tungguKonfirmasiPush/);
+  assert.match(sw, /addEventListener\('push'/);
+  assert.match(sw, /client\.postMessage\(\{ type: 'WEDDING_REMINDER'/);
 });
 
 test("voice reminder memuat rekaman Indonesia untuk seluruh jadwal dan contoh", async () => {

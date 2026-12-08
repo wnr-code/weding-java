@@ -28,7 +28,7 @@
   <link rel="apple-touch-icon" href="/assets/img/pwa/ukiran-emas-192.png" />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/great-vibes-latin-400-normal.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin-400-normal.woff2" crossorigin />
-  <link rel="stylesheet" href="assets/css/style.css?v=ikon-beranda-128" />
+  <link rel="stylesheet" href="assets/css/style.css?v=ikon-beranda-129" />
   <!-- Tandai JS aktif lebih awal agar animasi tidak berkedip saat modul dimuat. -->
   <script>document.documentElement.classList.add("js");</script>
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -298,11 +298,15 @@
               <h2 id="reminder-title">Pengingat Acara</h2>
               <button class="sheet-close" type="button" id="reminder-close" aria-label="Tutup pengingat"><img class="gold-icon" src="/assets/img/ikon/tutup.webp" alt="" width="44" height="44" /></button>
             </header>
-            <p>Tekan aktifkan, lalu pilih <strong>Izinkan</strong> pada dialog Chrome. Setelah aktif, Anda dapat berhenti kapan saja.</p>
+            <p>Aktifkan sekali untuk menerima pengingat acara. Anda bisa mematikannya kapan saja.</p>
             <button class="btn btn--outline" id="reminder-toggle" type="button">Aktifkan pengingat</button>
             <div class="reminder-dialog__test-panel" id="reminder-test-panel" hidden>
-              <div class="reminder-dialog__test-copy"><strong>Uji notifikasi</strong><span>Kirim satu tes ke perangkat ini.</span></div>
+              <div class="reminder-dialog__test-copy"><strong>Uji notifikasi</strong><span>Coba teks, gambar, dan suara di perangkat ini.</span></div>
               <button class="btn btn--ghost" id="reminder-test" type="button">Kirim tes</button>
+            </div>
+            <div class="reminder-dialog__install reminder-dialog__test-panel" id="reminder-pwa-card" hidden>
+              <div class="reminder-dialog__test-copy"><strong>Pasang PWA untuk notifikasi</strong><span>Di perangkat ini, notifikasi terbukti tampil melalui PWA.</span></div>
+              <button class="btn btn--ghost" type="button" data-pwa-install hidden>Pasang PWA</button>
             </div>
             <div class="reminder-dialog__voice">
               <label><input id="reminder-voice" type="checkbox" /> Bacakan pengingat saat halaman terbuka</label>
@@ -443,7 +447,6 @@
         <a href="https://play.google.com/store/apps/details?id=id.cgs.quranku" target="_blank" rel="noopener noreferrer" aria-label="QuranKu di Google Play, buka di tab baru">Google Play</a>
         <span data-site-build>Versi 1.1.0</span>
       </div>
-      <div class="pwa-install"><button type="button" data-pwa-install hidden>Pasang Undangan</button></div>
     </footer>
   </main>
 
@@ -508,7 +511,7 @@
   </noscript>
 
   <script type="module" src="assets/js/app.js?v=dock-112"></script>
-  <script defer src="/assets/js/reminder.js?v=20"></script>
+  <script defer src="/assets/js/reminder.js?v=21"></script>
   <script type="module" src="/assets/js/footer.js?v=76"></script>
   <script type="module" src="/assets/js/sheets.js"></script>
   <script type="module" src="/assets/js/bagikan.js?v=pesan-117"></script>
@@ -522,6 +525,6 @@
     </ul>
     <form method="dialog"><button type="submit" autofocus>Tutup</button></form>
   </dialog>
-  <script type="module" src="/assets/js/pwa.js?v=splash-5"></script>
+  <script type="module" src="/assets/js/pwa.js?v=splash-6"></script>
 </body>
 </html>

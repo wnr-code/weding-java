@@ -10,12 +10,18 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   const css = await readFile(new URL("../public/assets/css/style.css", import.meta.url), "utf8");
   const reminders = await readFile(new URL("../worker/reminders.js", import.meta.url), "utf8");
   const wrangler = await readFile(new URL("../wrangler.toml", import.meta.url), "utf8");
+  const pwaJs = await readFile(new URL("../public/assets/js/pwa.js", import.meta.url), "utf8");
   assert.match(page, /id="reminder-float"/);
   assert.match(page, /assets\/img\/ikon\/pengingat\.png/);
   assert.match(page, /<dialog class="reminder-dialog"/);
   assert.match(page, /id="reminder-close"[^>]*aria-label="Tutup pengingat"><img class="gold-icon" src="\/assets\/img\/ikon\/tutup\.webp"/);
   assert.match(css, /@keyframes reminderSlideDown\{from\{transform:translateY\(-100%\)\}/);
   assert.match(page, /id="reminder-test-panel"[^>]*hidden/);
+  assert.match(page, /id="reminder-pwa-card"[^>]*hidden/);
+  assert.match(page, /data-pwa-install hidden>Pasang PWA/);
+  assert.doesNotMatch(page, /<footer[\s\S]*data-pwa-install/);
+  assert.match(pwaJs, /kartuPwa\.hidden = false/);
+  assert.match(pwaJs, /if \(kartuPwa\) kartuPwa\.hidden = true/);
   assert.match(page, /id="reminder-push-banner"[^>]*aria-live="assertive" hidden/);
   assert.match(js, /pushBanner\.hidden = false/);
   assert.match(css, /\.reminder-push-banner\[hidden\]\{display:none\}/);
@@ -28,7 +34,7 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(page, /2\. Izin Android/);
   assert.match(page, /3\. Coba lagi/);
   assert.match(js, /Anda akan menerima pengingat menjelang acara\. Ja'far Shiddik & Iklimah Adawiyah\./);
-  assert.match(page, /pilih <strong>Izinkan<\/strong> pada dialog Chrome/);
+  assert.match(page, /Aktifkan sekali untuk menerima pengingat acara/);
   assert.match(js, /Notification\.permission === 'default'/);
   assert.match(js, /guide\.open = true/);
   assert.match(js, /Chrome sudah memblokir izin notifikasi/);
@@ -40,7 +46,7 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(reminders, /requestId/);
   assert.match(wrangler, /crons = \["\* \* \* \* \*"\]/);
   assert.match(js, /Mengirim satu tes notifikasi/);
-  assert.match(js, /diterima\.title \|\| 'Pengingat acara'/);
+  assert.match(js, /Tes diterima; notifikasi tercatat di browser/);
   assert.match(js, /api\/reminders\/test/);
   assert.doesNotMatch(js, /tesLokalJikaPushGagal|wedding-local-diagnostic/);
   assert.match(reminders, /< 10000\) return json/);
@@ -49,7 +55,7 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(js, /reminder-test-pengantin\.mp3/);
   assert.match(js, /if \(!voiceToggle\.checked \|\| document\.visibilityState !== 'visible'\) return;/);
   assert.match(js, /'h-30-menit', 'test'\]/);
-  assert.match(js, /latestPushMessage = `\$\{event\.data\.title/);
+  assert.match(js, /latestPushMessage = event\.data\.displayRegistered/);
   assert.match(js, /resolve\(event\.data\)/);
   assert.match(js, /key === 'test' \? 'reminder-test-pengantin\.mp3'/);
   assert.match(sw, /self\.skipWaiting\(\)/);

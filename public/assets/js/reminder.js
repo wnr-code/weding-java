@@ -78,7 +78,7 @@
         setStatus('Izin disetujui dan perangkat terdaftar. Mengirim satu tes notifikasi…');
         try {
           const reached = await kirimTesPush(subscription.endpoint);
-          setStatus(reached ? `${reached.title} — ${reached.body}${reached.displayRegistered ? ' (terdaftar di notifikasi browser).' : ` (gagal dibuat di browser: ${reached.displayError || 'tidak terkonfirmasi'}).`}` : 'Push tidak mencapai service worker dalam 15 detik.');
+          setStatus(reached?.displayRegistered ? 'Tes diterima; notifikasi tercatat di browser.' : reached ? `Push diterima, tetapi notifikasi gagal dibuat: ${reached.displayError || 'tidak terkonfirmasi'}.` : 'Push tidak mencapai service worker dalam 15 detik.');
         } catch (testError) {
           setStatus(`Perangkat terdaftar, tetapi tes push gagal: ${testError.message} Coba tombol tes lagi setelah memeriksa koneksi.`);
         }
@@ -105,7 +105,7 @@
       let diterima;
       try { diterima = await kirimTesPush(subscription.endpoint); }
       catch (error) { throw new Error(`Tes push gagal: ${error.message}`); }
-      if (diterima) setStatus(`${diterima.title || 'Pengingat acara'} — ${diterima.body || 'Push diterima.'}${diterima.displayRegistered ? ' (terdaftar di notifikasi browser).' : ` (gagal dibuat di browser: ${diterima.displayError || 'tidak terkonfirmasi'}).`}`);
+      if (diterima) setStatus(diterima.displayRegistered ? 'Tes diterima; notifikasi tercatat di browser.' : `Push diterima, tetapi notifikasi gagal dibuat: ${diterima.displayError || 'tidak terkonfirmasi'}.`);
       else {
         const guide = document.querySelector('.reminder-guide');
         if (guide) guide.open = true;
@@ -116,7 +116,7 @@
   });
   navigator.serviceWorker?.addEventListener('message', (event) => {
     if (event.data?.type !== 'WEDDING_REMINDER' || event.data?.key === 'probe') return;
-    latestPushMessage = `${event.data.title || 'Pengingat acara'} — ${event.data.body || 'Anda menerima pengingat acara.'}${event.data.displayRegistered ? ' (terdaftar di notifikasi browser).' : ` (notifikasi gagal dibuat: ${event.data.displayError || 'belum terkonfirmasi'}).`}`;
+    latestPushMessage = event.data.displayRegistered ? 'Notifikasi tercatat di browser.' : `Push diterima, notifikasi gagal dibuat: ${event.data.displayError || 'belum terkonfirmasi'}.`;
     if (document.visibilityState === 'visible') {
       pushTitle.textContent = event.data.title || 'Pengingat acara';
       pushBody.textContent = event.data.body || 'Anda menerima pengingat acara.';

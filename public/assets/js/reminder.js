@@ -18,6 +18,7 @@
   voiceToggle.addEventListener('change', () => { try { localStorage.setItem(voiceKey, voiceToggle.checked ? 'on' : 'off'); } catch { /* TTS tetap berjalan untuk sesi ini. */ } });
   const b64 = (value) => Uint8Array.from(atob(value.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
   const encode = (value) => btoa(String.fromCharCode(...new Uint8Array(value))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  let latestPushMessage = '';
   const setStatus = (message) => { status.textContent = message; };
   async function loadSubscription() {
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
@@ -29,7 +30,7 @@
       const sub = await loadSubscription();
       button.textContent = sub ? 'Matikan pengingat' : 'Aktifkan pengingat';
       testPanel.hidden = !sub;
-      if (sub) setStatus('Pengingat aktif. Jadwal berikutnya mengikuti hitung mundur acara; kirim tes untuk mencoba notifikasi sekarang.');
+      if (sub) setStatus(latestPushMessage || 'Pengingat aktif. Jadwal berikutnya mengikuti hitung mundur acara.');
       else {
         const keyResponse = await fetch('/api/reminders/key');
         if (!keyResponse.ok) { button.disabled = true; setStatus('Pengingat otomatis sedang disiapkan dan belum bisa diaktifkan.'); }
@@ -87,7 +88,7 @@
       const timer = setTimeout(() => { navigator.serviceWorker.removeEventListener('message', handler); resolve(false); }, timeout);
       const handler = (event) => {
         if (event.data?.type !== 'WEDDING_REMINDER' || event.data?.key !== 'test') return;
-        clearTimeout(timer); navigator.serviceWorker.removeEventListener('message', handler); resolve(true);
+        clearTimeout(timer); navigator.serviceWorker.removeEventListener('message', handler); resolve(event.data);
       };
       navigator.serviceWorker.addEventListener('message', handler);
     });
@@ -107,7 +108,7 @@
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || `Tes push gagal (HTTP ${response.status}); notifikasi tidak dikirim.`);
       const diterima = await konfirmasiPush;
-      if (diterima) setStatus('Push sampai ke service worker dan permintaan tampil berhasil. Jika tidak terlihat di HP, periksa izin/kategori notifikasi Android dan Chrome.');
+      if (diterima) setStatus(`${diterima.title || 'Pengingat acara'} — ${diterima.body || 'Push diterima.'}`);
       else {
         const guide = document.querySelector('.reminder-guide');
         if (guide) guide.open = true;
@@ -116,26 +117,10 @@
     } catch (error) { setStatus(error.message || 'Notifikasi percobaan gagal dikirim.'); }
     finally { setTimeout(() => { testButton.disabled = false; }, 10000); }
   });
-  let toastTimer;
   navigator.serviceWorker?.addEventListener('message', (event) => {
     if (event.data?.type !== 'WEDDING_REMINDER' || event.data?.key === 'probe') return;
-    if (document.visibilityState === 'visible') {
-      let toast = document.querySelector('#reminder-toast');
-      if (!toast) {
-        toast = document.createElement('aside');
-        toast.id = 'reminder-toast';
-        toast.className = 'reminder-toast';
-        toast.setAttribute('role', 'status');
-        toast.setAttribute('aria-live', 'polite');
-        toast.innerHTML = '<strong></strong><span></span>';
-        document.body.append(toast);
-      }
-      toast.querySelector('strong').textContent = event.data.title || 'Pengingat acara';
-      toast.querySelector('span').textContent = event.data.body || 'Anda menerima pengingat acara.';
-      toast.classList.add('is-visible');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 9000);
-    }
+    latestPushMessage = `${event.data.title || 'Pengingat acara'} — ${event.data.body || 'Anda menerima pengingat acara.'}`;
+    if (document.visibilityState === 'visible') setStatus(latestPushMessage);
     if (event.data?.key === 'test' || !voiceToggle.checked || document.visibilityState !== 'visible') return;
     const allowed = ['h-7', 'h-3', 'h-1', 'hari-h', 'h-2-jam', 'h-30-menit'];
     const key = event.data.key === 'probe' ? 'test' : (allowed.includes(event.data.key) ? event.data.key : 'h-1');

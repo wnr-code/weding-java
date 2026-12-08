@@ -19,7 +19,7 @@
   const bersih = (v) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
   const daftarNama = () => [...new Set(names.value.split(/[\r\n]+/).map(bersih).filter(Boolean))];
   const updateCount = () => { $('#count').textContent = `${daftarNama().length} nama`; };
-  let installPrompt = null;
+  let installPrompt = window.__generatorInstallPrompt || null;
   let records = [];
   let currentPage = 0;
   let templateHasil = '';
@@ -29,7 +29,7 @@
   } catch { /* Penyimpanan lokal mungkin dinonaktifkan browser. */ }
 
   window.addEventListener('beforeinstallprompt', (event) => {
-    event.preventDefault(); installPrompt = event; installButton.hidden = false;
+    event.preventDefault(); installPrompt = event; window.__generatorInstallPrompt = event; installButton.hidden = false;
   });
   window.addEventListener('appinstalled', () => { installPrompt = null; installButton.textContent = 'Generator sudah terpasang ✓'; installButton.disabled = true; });
   installButton.addEventListener('click', async () => {
@@ -37,7 +37,7 @@
     installPrompt.prompt();
     const choice = await installPrompt.userChoice;
     if (choice?.outcome === 'accepted') { installButton.textContent = 'Generator sedang dipasang…'; }
-    installPrompt = null;
+    installPrompt = null; window.__generatorInstallPrompt = null;
   });
   $('#preview-example').addEventListener('click', () => exampleDialog.showModal());
   exampleDialog.querySelector('[data-example-close]').addEventListener('click', () => exampleDialog.close());

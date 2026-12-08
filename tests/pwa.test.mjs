@@ -23,6 +23,19 @@ test('generator tamu tersedia offline dengan parser Excel lokal dan input lokal 
   const script = await read('assets/js/generator.js').then(String);
   assert.match(page, /\.xlsx/);
   assert.match(page, /\.csv/);
+  assert.match(page, /register\('\/generator\/sw\.js', \{ scope: '\/generator\/'/);
+  assert.match(page, /class="install-button"/);
+  assert.match(await read('assets/css/generator.css').then(String), /\.install-button\{position:fixed/);
+  const mainPage = await read('index.html').then(String);
+  const wishesPage = await read('ucapan/index.html').then(String);
+  assert.doesNotMatch(mainPage, /href="\/generator\//);
+  assert.doesNotMatch(wishesPage, /href="\/generator\//);
+  assert.match(page, /href="\/"/);
+  const generatorWorker = await read('generator/sw.js').then(String);
+  assert.match(generatorWorker, /generator-tamu-offline/);
+  assert.match(generatorWorker, /xlsx\.full\.min\.js/);
+  assert.match(generatorWorker, /generator\.css/);
+  assert.match(generatorWorker, /generator\.js/);
   assert.match(script, /URL_DASAR/);
   assert.match(script, /searchParams\.set\('to', name\)/);
   assert.match(script, /result-card__badge/);
@@ -68,6 +81,27 @@ test('generator tamu tersedia offline dengan parser Excel lokal dan input lokal 
   assert.deepEqual(JSON.parse(JSON.stringify(workbookRows)), [['Nama'], ['Ibu Siti']]);
 });
 
+test('service worker khusus Generator melayani shell offline dan memakai scope terpisah', async () => {
+  const origin = 'https://wedding.example';
+  const handlers = {};
+  const shell = new Response('generator shell offline');
+  vm.runInNewContext(await read('generator/sw.js').then(String), {
+    URL, Response,
+    self: { location: { origin }, addEventListener: (name, fn) => { handlers[name] = fn; } },
+    fetch: async () => { throw new Error('offline'); },
+    caches: { open: async () => ({ match: async (key) => {
+      const path = typeof key === 'string' ? key : new URL(key.url).pathname;
+      return path === '/generator/' ? shell : null;
+    } }) },
+  });
+  let response;
+  handlers.fetch({ request: { url: `${origin}/generator/`, method: 'GET', mode: 'navigate' }, respondWith: (value) => { response = value; } });
+  assert.equal(await (await response).text(), 'generator shell offline');
+  let apiResponse;
+  handlers.fetch({ request: { url: `${origin}/api/health`, method: 'GET', mode: 'cors' }, respondWith: (value) => { apiResponse = value; } });
+  assert.equal(apiResponse, undefined);
+});
+
 test('service worker menampilkan fallback saat offline tanpa menyentuh API', async () => {
   const origin = 'https://wedding.example';
   const handlers = {};
@@ -78,7 +112,7 @@ test('service worker menampilkan fallback saat offline tanpa menyentuh API', asy
     URL, Response,
     self: { location: { origin }, addEventListener: (name, fn) => { handlers[name] = fn; } },
     fetch: async () => { if (!online) throw new Error('offline'); return new Response('live'); },
-    caches: { open: async (key) => ({ match: async (path) => path === '/offline.html' ? offline : key === 'undangan-generator-offline-13' && path === '/generator/' ? generatorOffline : null }) },
+    caches: { open: async (key) => ({ match: async (path) => path === '/offline.html' ? offline : key === 'undangan-generator-offline-15' && path === '/generator/' ? generatorOffline : null }) },
   });
   function request(path, method = 'GET', mode = 'navigate') {
     let response;

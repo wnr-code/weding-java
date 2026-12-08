@@ -5,12 +5,21 @@ import vm from 'node:vm';
 
 const read = (path) => readFile(new URL(`../public/${path}`, import.meta.url));
 
-test('tahun hak cipta mengikuti tahun berjalan Asia/Jakarta', async () => {
-  const page = await read('index.html').then(String);
+test('semua footer memakai tahun hak cipta WIB yang berjalan dan tanpa CTA PWA di footer', async () => {
+  const pages = ['index.html', 'ucapan/index.html'];
   const script = await read('assets/js/footer.js').then(String);
-  assert.match(page, /©<time data-copyright-year>2026<\/time>/);
-  assert.match(script, /timeZone: 'Asia\/Jakarta', year: 'numeric'/);
-  assert.match(script, /tahunHakCipta\.textContent = new Intl\.DateTimeFormat/);
+  for (const path of pages) {
+    const page = await read(path).then(String);
+    const start = page.indexOf('<footer');
+    const end = page.indexOf('</footer>', start);
+    const footer = start >= 0 && end >= 0 ? page.slice(start, end + '</footer>'.length) : '';
+    assert.ok(footer, `${path} contains a footer`);
+    assert.ok(footer.includes('©<time data-copyright-year>2026</time>'), `${path} has a dynamic copyright year`);
+    assert.doesNotMatch(footer, /data-pwa-install|Pasang Undangan/);
+    assert.doesNotMatch(footer, /©2027/);
+  }
+  assert.ok(script.includes("timeZone: 'Asia/Jakarta', year: 'numeric'"));
+  assert.ok(script.includes('tahunHakCipta.textContent = new Intl.DateTimeFormat'));
 });
 
 test('manifest PWA dan ikon cocok, terhubung dari kedua halaman', async () => {

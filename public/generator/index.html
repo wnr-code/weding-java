@@ -12,9 +12,9 @@
   <link rel="icon" href="/assets/img/ikon/mempelai-baru-192.png" type="image/png" />
   <link rel="manifest" href="/generator/manifest.webmanifest?v=generator-pwa-2" />
   <link rel="apple-touch-icon" href="/assets/img/pwa/ornamen-192.png" />
-  <link rel="stylesheet" href="/assets/css/generator.css?v=generator-6" />
+  <link rel="stylesheet" href="/assets/css/generator.css?v=generator-7" />
   <script defer src="/assets/js/vendor/xlsx.full.min.js"></script>
-  <script defer src="/assets/js/generator.js?v=generator-7"></script>
+  <script defer src="/assets/js/generator.js?v=generator-8"></script>
 </head>
 <body>
   <header class="topbar"><a href="/" class="brand" aria-label="Kembali ke undangan"><span class="brand__mark">✿</span><span>Ja’far <i>&amp;</i> Iklimah</span></a><a class="back-link" href="/">Kembali ke undangan <span aria-hidden="true">↗</span></a></header>
@@ -47,7 +47,7 @@
     </section>
 
     <section class="panel result-panel">
-      <div class="step"><span>03</span><div><h2>Hasilkan undangan</h2><p>Salin/bagikan pesan per tamu atau unduh daftar sebagai CSV maupun Excel. Setiap kartu ditandai setelah disalin atau tombol berbagi dibuka.</p></div></div>
+      <div class="step"><span>03</span><div><h2>Hasilkan undangan</h2><p>Salin/bagikan pesan per tamu atau unduh daftar sebagai CSV maupun Excel. Hasil dan tanda tersalin/siap dibagikan tetap tersimpan setelah halaman ditutup; hapus per tamu atau reset daftar untuk menghapusnya.</p></div></div>
       <button id="generate" class="primary" type="button">Buat Pesan Personal <span aria-hidden="true">→</span></button>
       <div id="status" class="status" role="status" aria-live="polite"></div>
       <div id="results" class="results" hidden>
@@ -56,7 +56,7 @@
         <nav id="result-pages" class="result-pages" aria-label="Halaman hasil" hidden><button id="page-prev" class="secondary" type="button">← Sebelumnya</button><span id="page-label"></span><button id="page-next" class="secondary" type="button">Berikutnya →</button></nav>
       </div>
     </section>
-    <footer><a href="/">← Kembali ke undangan utama</a><p>Daftar nama disimpan di perangkat ini. Nama dan pesan tidak dikirim ke server. Periksa tautan sebelum membagikan.</p><small>Pembaca berkas Excel: SheetJS Community Edition · Apache License 2.0</small></footer>
+    <footer><a href="/">← Kembali ke undangan utama</a><p>Daftar nama, hasil, dan status salin/bagikan disimpan di perangkat ini sampai dihapus/reset. Data tidak dikirim ke server. Periksa tautan sebelum membagikan.</p><small>Pembaca berkas Excel: SheetJS Community Edition · Apache License 2.0</small></footer>
   </main>
   <script>
     if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

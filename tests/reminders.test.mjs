@@ -56,12 +56,11 @@ test("test push membentuk Web Push terenkripsi dan mengembalikan sukses", async 
   const response = await call("/api/reminders/test", { javar: db, VAPID_PUBLIC_KEY: vapidPublic, VAPID_PRIVATE_KEY: priv.d }, { method: "POST", headers: { "content-type": "application/json", origin: "https://wedding.test" }, body: JSON.stringify({ endpoint }) });
   assert.equal(response.status, 202);
   assert.equal((await response.json()).ok, true);
-  assert.equal(outgoing.length, 2);
+  assert.equal(outgoing.length, 1);
   assert.equal(outgoing[0].url, endpoint);
   assert.match(outgoing[0].init.headers.authorization, /vapid/);
-  assert.equal(outgoing[0].init.body, undefined);
-  assert.equal(outgoing[1].init.body.byteLength, 4096);
-  assert.equal(outgoing[1].init.headers["content-encoding"], "aes128gcm");
+  assert.equal(outgoing[0].init.body.byteLength, 4096);
+  assert.equal(outgoing[0].init.headers["content-encoding"], "aes128gcm");
 });
 
 test("subscription accepts only same-origin requests and trusted push services", async () => {

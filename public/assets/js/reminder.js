@@ -62,14 +62,12 @@
     } catch (error) { setStatus(error.message || 'Pengingat belum bisa diaktifkan.'); }
     finally { button.disabled = false; }
   });
-  function tungguKonfirmasiPush(timeout = 20000) {
+  function tungguKonfirmasiPush(timeout = 12000) {
     return new Promise((resolve) => {
-      const received = new Set();
-      const timer = setTimeout(() => { navigator.serviceWorker.removeEventListener('message', handler); resolve(received); }, timeout);
+      const timer = setTimeout(() => { navigator.serviceWorker.removeEventListener('message', handler); resolve(false); }, timeout);
       const handler = (event) => {
-        if (event.data?.type !== 'WEDDING_REMINDER' || !['probe', 'test'].includes(event.data?.key)) return;
-        received.add(event.data.key);
-        if (received.size === 2) { clearTimeout(timer); navigator.serviceWorker.removeEventListener('message', handler); resolve(received); }
+        if (event.data?.type !== 'WEDDING_REMINDER' || event.data?.key !== 'test') return;
+        clearTimeout(timer); navigator.serviceWorker.removeEventListener('message', handler); resolve(true);
       };
       navigator.serviceWorker.addEventListener('message', handler);
     });
@@ -96,10 +94,8 @@
       const result = await response.json();
       if (!response.ok) throw new Error(`${result.error || `Push gagal (HTTP ${response.status}).`} ${await tesLokalJikaPushGagal()}`);
       const diterima = await konfirmasiPush;
-      if (diterima.has('probe') && diterima.has('test')) setStatus('Probe dan push terenkripsi sampai ke browser. Jika banner tidak terlihat, cek izin notifikasi Chrome/Android.');
-      else if (diterima.has('probe')) setStatus(`Push dasar sampai, tetapi push terenkripsi tidak dikonfirmasi. ${await tesLokalJikaPushGagal()} Ini mengarah ke masalah kunci/payload push.`);
-      else if (diterima.has('test')) setStatus('Push terenkripsi sampai ke browser. Jika notifikasi tidak terlihat, cek izin Chrome/Android.');
-      else setStatus(`Server menerima tes, tetapi browser tidak mengonfirmasi push. ${await tesLokalJikaPushGagal()} Probe dasar dan terenkripsi sama-sama belum sampai.`);
+      if (diterima) setStatus('Push percobaan sampai ke browser. Periksa notifikasi HP; jika tidak terlihat, cek izin Chrome/Android.');
+      else setStatus('Server menerima satu tes push, tetapi browser belum mengonfirmasi. Tidak ada notifikasi tambahan yang dibuat. Periksa koneksi internet dan izin Chrome/Android.');
     } catch (error) { setStatus(error.message || 'Notifikasi percobaan gagal dikirim.'); }
     finally { setTimeout(() => { testButton.disabled = false; }, 60000); }
   });

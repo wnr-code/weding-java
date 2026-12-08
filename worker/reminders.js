@@ -53,7 +53,7 @@ export async function sendTestReminder(request, env, json, cors, now = new Date(
   const subscription = await env.javar.prepare("SELECT endpoint,p256dh,auth FROM push_subscriptions WHERE endpoint=?").bind(endpoint).first();
   if (!subscription) return json({ ok: false, error: "Langganan perangkat tidak ditemukan. Aktifkan ulang pengingat." }, 404, cors);
   const last = await env.javar.prepare("SELECT sent_at FROM push_test_cooldowns WHERE endpoint=?").bind(endpoint).first();
-  if (last && now.getTime() - Date.parse(last.sent_at) < 60000) return json({ ok: false, error: "Tunggu satu menit sebelum mengirim tes lagi." }, 429, cors);
+  if (last && now.getTime() - Date.parse(last.sent_at) < 10000) return json({ ok: false, error: "Tunggu 10 detik sebelum mengirim tes lagi." }, 429, cors);
   await env.javar.prepare("INSERT INTO push_test_cooldowns(endpoint,sent_at) VALUES(?,?) ON CONFLICT(endpoint) DO UPDATE SET sent_at=excluded.sent_at").bind(endpoint, now.toISOString()).run();
   try {
     const vapid = { subject: env.VAPID_SUBJECT || "mailto:admin@wedding.cgs.my.id", publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY };

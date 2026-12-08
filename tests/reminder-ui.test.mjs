@@ -31,6 +31,9 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(js, /Mengirim satu tes notifikasi/);
   assert.match(js, /browser belum mengonfirmasi tampilnya notifikasi/);
   assert.match(js, /api\/reminders\/test/);
+  assert.doesNotMatch(js, /tesLokalJikaPushGagal|wedding-local-diagnostic/);
+  assert.match(reminders, /< 10000\) return json/);
+  assert.match(reminders, /Tunggu 10 detik sebelum mengirim tes lagi/);
   assert.match(reminders, /Tes pengingat Ja’far & Iklimah/);
   assert.match(js, /reminder-test-pengantin\.mp3/);
   assert.match(js, /key === 'test' \? 'reminder-test-pengantin\.mp3'/);

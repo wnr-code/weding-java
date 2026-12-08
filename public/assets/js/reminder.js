@@ -92,13 +92,6 @@
       navigator.serviceWorker.addEventListener('message', handler);
     });
   }
-  async function tesLokalJikaPushGagal() {
-    try {
-      const registration = await navigator.serviceWorker.ready;
-      await registration.showNotification('Tes notifikasi di perangkat', { body: 'Notifikasi lokal berfungsi. Jika push server gagal, pesan di dialog menjelaskan penyebabnya.', icon: '/assets/img/pwa/ukiran-emas-192.png', tag: 'wedding-local-diagnostic' });
-      return 'Notifikasi lokal HP berhasil.';
-    } catch { return 'Izin notifikasi Chrome/Android ditolak atau dimatikan.'; }
-  }
   testButton.addEventListener('click', async () => {
     testButton.disabled = true;
     try {
@@ -109,15 +102,19 @@
       try {
         response = await fetch('/api/reminders/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: subscription.endpoint }) });
       } catch {
-        throw new Error(`Tidak dapat menghubungi server. ${await tesLokalJikaPushGagal()}`);
+        throw new Error('Tidak dapat menghubungi server, jadi tes push tidak terkirim. Periksa koneksi lalu coba lagi.');
       }
       const result = await response.json();
-      if (!response.ok) throw new Error(`${result.error || `Push gagal (HTTP ${response.status}).`} ${await tesLokalJikaPushGagal()}`);
+      if (!response.ok) throw new Error(result.error || `Tes push gagal (HTTP ${response.status}); notifikasi tidak dikirim.`);
       const diterima = await konfirmasiPush;
       if (diterima) setStatus('Push diterima browser. Cek panel notifikasi HP.');
-      else setStatus('Server menerima tes, tetapi push belum terkonfirmasi. Buka panduan izin di bawah.');
+      else {
+        const guide = document.querySelector('.reminder-guide');
+        if (guide) guide.open = true;
+        setStatus('Server menerima tes, tetapi service worker belum melaporkan notifikasi ditampilkan. Periksa izin notifikasi Chrome dan Android.');
+      }
     } catch (error) { setStatus(error.message || 'Notifikasi percobaan gagal dikirim.'); }
-    finally { setTimeout(() => { testButton.disabled = false; }, 60000); }
+    finally { setTimeout(() => { testButton.disabled = false; }, 10000); }
   });
   navigator.serviceWorker?.addEventListener('message', (event) => {
     if (event.data?.type !== 'WEDDING_REMINDER' || event.data?.key === 'probe' || !voiceToggle.checked || document.visibilityState !== 'visible') return;

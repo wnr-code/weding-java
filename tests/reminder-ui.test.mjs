@@ -85,9 +85,18 @@ test("pintasan halaman ucapan tersusun dalam panel samping yang dapat ditutup da
   for (const id of ["hadiahFloat", "kehadiranFloat", "reminder-float", "bagikanUcapan"]) assert.match(page, new RegExp(`id="${id}"`));
   assert.match(css, /\.page-ucapan \.quick-actions\{position:fixed/);
   assert.match(css, /\.quick-actions\[data-collapsed="true"\]\{transform:translate\(calc\(100% - 19px\),-50%\)/);
-  assert.match(css, /\.quick-actions__toggle svg\{[^}]*stroke:[^;]+/);
+  assert.match(page, /src="\/assets\/img\/ikon\/gold\/panah-kanan\.png"/);
+  assert.match(css, /\.quick-actions\[data-collapsed="true"\] \.quick-actions__toggle img\{transform:rotate\(180deg\)\}/);
   assert.match(js, /wedding:quick-actions-collapsed/);
   assert.match(js, /aria-expanded/);
+});
+
+test("sprite ikon emas sudah dipisah menjadi 25 file PNG mandiri", async () => {
+  const names = ["masjid", "mempelai", "kalender", "lokasi-hati", "amplop", "hadiah", "musik", "cincin", "kamera", "informasi", "bagikan", "tutup", "putar", "jeda", "maju-ganda", "mundur-ganda", "volume", "senyap", "atas", "turut-mengundang", "kirim-doa", "konfirmasi-kehadiran", "lihat-lokasi", "panah-kanan", "panah-kanan-ganda"];
+  for (const name of names) {
+    const file = new URL(`../public/assets/img/ikon/gold/${name}.png`, import.meta.url);
+    assert.ok((await stat(file)).size > 1000, `${name}.png exists and is non-empty`);
+  }
 });
 
 test("service worker benar-benar membuat notifikasi push dan mengirim teks tes ke tab/PWA", async () => {

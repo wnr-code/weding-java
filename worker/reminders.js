@@ -10,6 +10,7 @@ export const AGENDA = [
   { key: "h-30-menit", offset: -30 * 60000, title: "Acara dimulai 30 menit lagi", body: "Acara pernikahan Ja’far & Iklimah segera dimulai pukul 08.00 WIB. Hati-hati di perjalanan." },
 ].map((item) => ({ ...item, at: item.at ? new Date(item.at) : new Date(EVENT.getTime() + item.offset) }));
 
+export const SQL_TEST_COOLDOWN = "INSERT INTO push_test_cooldowns(endpoint,sent_at) VALUES(?,?) ON CONFLICT(endpoint) DO UPDATE SET sent_at=excluded.sent_at WHERE ROUND((julianday(excluded.sent_at)-julianday(push_test_cooldowns.sent_at))*86400000,0) >= 10000";
 const jsonBody = (title, body, key, options = {}) => JSON.stringify({ title, body, tag: options.tag || `wedding-reminder-${key}`, renotify: options.renotify === true, data: { url: "/", reminderKey: key, ...(options.data || {}) } });
 const endpointValid = (value) => {
   try {
@@ -54,9 +55,8 @@ export async function sendTestReminder(request, env, json, cors, now = new Date(
   if (typeof requestId !== "string" || !/^[0-9a-f-]{36}$/i.test(requestId)) return json({ ok: false, error: "ID permintaan tes tidak valid." }, 400, cors);
   const subscription = await env.javar.prepare("SELECT endpoint,p256dh,auth FROM push_subscriptions WHERE endpoint=?").bind(endpoint).first();
   if (!subscription) return json({ ok: false, error: "Langganan perangkat tidak ditemukan. Aktifkan ulang pengingat." }, 404, cors);
-  const last = await env.javar.prepare("SELECT sent_at FROM push_test_cooldowns WHERE endpoint=?").bind(endpoint).first();
-  if (last && now.getTime() - Date.parse(last.sent_at) < 10000) return json({ ok: false, error: "Tunggu 10 detik sebelum mengirim tes lagi." }, 429, cors);
-  await env.javar.prepare("INSERT INTO push_test_cooldowns(endpoint,sent_at) VALUES(?,?) ON CONFLICT(endpoint) DO UPDATE SET sent_at=excluded.sent_at").bind(endpoint, now.toISOString()).run();
+  const cooldown = await env.javar.prepare(SQL_TEST_COOLDOWN).bind(endpoint, now.toISOString()).run();
+  if (cooldown.meta?.changes === 0) return json({ ok: false, error: "Tunggu 10 detik sebelum mengirim tes lagi." }, 429, cors);
   try {
     const vapid = { subject: env.VAPID_SUBJECT || "mailto:admin@wedding.cgs.my.id", publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY };
     const init = await buildPushPayload({ data: jsonBody("Tes pengingat Ja’far & Iklimah", "Ini percobaan pengingat pernikahan Ja’far dan Iklimah. Pengingat acara akan dikirim sesuai jadwal.", "test", { tag: `wedding-reminder-test-${now.getTime()}`, renotify: true, data: { requestId } }), options: { ttl: 60, urgency: "high" } }, { endpoint: subscription.endpoint, expirationTime: null, keys: { p256dh: subscription.p256dh, auth: subscription.auth } }, vapid);

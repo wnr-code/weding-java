@@ -2,7 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Music } from '../public/assets/js/music.js';
 
-test('Ney: menolak autoplay, mencoba lagi dengan audio yang sama, dan tetap mengulang', async (t) => {
+test('musik undangan memakai berkas Arab dari Drive dan asetnya tersedia', async () => {
+  const CONFIG = (await import('../public/assets/js/config.js?music-test')).default;
+  assert.equal(CONFIG.musik.berkas, '/assets/audio/arab.mp3');
+  assert.equal(CONFIG.musik.judul, 'Musik Arab');
+  const { stat } = await import('node:fs/promises');
+  assert.ok((await stat(new URL('../public/assets/audio/arab.mp3', import.meta.url))).size > 100_000);
+});
+
+test('Musik: menolak autoplay, mencoba lagi dengan audio yang sama, dan tetap mengulang', async (t) => {
   let percobaan = 0;
   const asli = globalThis.Audio;
   t.after(() => { if (asli === undefined) delete globalThis.Audio; else globalThis.Audio = asli; });

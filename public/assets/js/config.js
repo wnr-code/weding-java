@@ -172,11 +172,11 @@ export const CONFIG = {
   /* -------------------------------- Musik -------------------------------- */
   musik: {
     aktif: true,
-    judul: "Qalbi Sajad (قلبي سجد)",
+    judul: "Musik Arab",
     // Jika diisi (mis. "assets/audio/nasheed.mp3"), berkas itu yang diputar.
     // Bila kosong, undangan memakai musik instrumental islami yang dibangkitkan
     // langsung di peramban (Web Audio) sehingga tanpa berkas & bebas royalti.
-    berkas: "/assets/audio/qalbi-sajad-12.mp3",
+    berkas: "/assets/audio/arab.mp3",
     volume: 0.65,
   },
 

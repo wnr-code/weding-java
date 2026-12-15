@@ -54,7 +54,7 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(js, /Tes diterima; notifikasi tercatat di browser/);
   assert.match(js, /api\/reminders\/test/);
   assert.doesNotMatch(js, /tesLokalJikaPushGagal|wedding-local-diagnostic/);
-  assert.match(reminders, /< 10000\) return json/);
+  assert.match(reminders, /push_test_cooldowns\(endpoint,sent_at\).*WHERE ROUND\(\(julianday\(excluded\.sent_at\)-julianday\(push_test_cooldowns\.sent_at\)\)\*86400000,0\) >= 10000/);
   assert.match(reminders, /Tunggu 10 detik sebelum mengirim tes lagi/);
   assert.match(reminders, /Tes pengingat Ja’far & Iklimah/);
   assert.match(js, /reminder-test-pengantin\.mp3/);

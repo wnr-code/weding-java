@@ -1,9 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { generateKeyPairSync, randomBytes } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
 import { readFile } from "node:fs/promises";
 import worker from "../worker/index.js";
-import { AGENDA, sendDueReminders } from "../worker/reminders.js";
+import { AGENDA, sendDueReminders, SQL_TEST_COOLDOWN } from "../worker/reminders.js";
 
 const makeDb = () => {
   const rows = [];
@@ -80,6 +81,32 @@ test("VAPID public key API returns public key when configured", async () => {
 test("test notification requires a subscription owned by this device", async () => {
   const response = await call("/api/reminders/test", { javar: makeDb(), VAPID_PUBLIC_KEY: "public", VAPID_PRIVATE_KEY: "private" }, { method: "POST", headers: { "content-type": "application/json", origin: "https://wedding.test" }, body: JSON.stringify({ endpoint: "https://fcm.googleapis.com/fcm/send/not-found", requestId: "123e4567-e89b-12d3-a456-426614174000" }) });
   assert.equal(response.status, 404);
+});
+
+test("cooldown tes push diklaim atomik agar dua permintaan serentak tidak mengirim duplikat", async () => {
+  const endpoint = "https://fcm.googleapis.com/fcm/send/known-device";
+  let cooldownSql = "";
+  const db = { prepare(sql) {
+    return { bind() { return this; }, async first() { return sql.includes("FROM push_subscriptions") ? { endpoint, p256dh: "p256dh", auth: "auth" } : null; }, async run() {
+      if (sql.includes("INSERT INTO push_test_cooldowns")) { cooldownSql = sql; return { meta: { changes: 0 } }; }
+      return {};
+    }, async all() { return { results: [] }; } };
+  } };
+  const response = await call("/api/reminders/test", { javar: db, VAPID_PUBLIC_KEY: "public", VAPID_PRIVATE_KEY: "private" }, { method: "POST", headers: { "content-type": "application/json", origin: "https://wedding.test" }, body: JSON.stringify({ endpoint, requestId: "123e4567-e89b-12d3-a456-426614174000" }) });
+  assert.equal(response.status, 429);
+  assert.ok(cooldownSql.includes("ON CONFLICT(endpoint) DO UPDATE"));
+  assert.ok(cooldownSql.includes("julianday(excluded.sent_at)"));
+});
+
+test("SQL cooldown mengizinkan tes tepat setelah 10 detik tanpa galat pembulatan", () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec("CREATE TABLE push_test_cooldowns(endpoint TEXT PRIMARY KEY, sent_at TEXT NOT NULL)");
+  const claim = db.prepare(SQL_TEST_COOLDOWN);
+  const base = Date.parse("2026-12-15T12:00:00.000Z");
+  assert.equal(claim.run("device", new Date(base).toISOString()).changes, 1);
+  assert.equal(claim.run("device", new Date(base + 9999).toISOString()).changes, 0);
+  assert.equal(claim.run("device", new Date(base + 10000).toISOString()).changes, 1);
+  assert.equal(claim.run("device", new Date(base + 19999).toISOString()).changes, 0);
 });
 
 test("test push membentuk Web Push terenkripsi dan mengembalikan sukses", async (t) => {

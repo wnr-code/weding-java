@@ -145,5 +145,5 @@ test('service worker menampilkan fallback saat offline tanpa menyentuh API', asy
   assert.equal(await request('/jafar&iklimah?to=Tamu'), offline);
   assert.equal(request('/api/ucapan'), undefined);
   assert.equal(request('/api/ucapan', 'POST', 'cors'), undefined);
-  assert.equal(request('/assets/audio/qalbi-sajad-12.mp3', 'GET', 'no-cors'), undefined);
+  assert.equal(request('/assets/audio/arab.mp3', 'GET', 'no-cors'), undefined);
 });

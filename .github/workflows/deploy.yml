@@ -10,6 +10,11 @@ on:
         description: "Ketik tepat: DEPLOY-weding-java"
         required: true
         type: string
+      skip_d1_migrations:
+        description: "Lewati migrasi hanya untuk perubahan yang tidak mengubah skema database"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -47,6 +52,7 @@ jobs:
             exit 1
           fi
       - name: Terapkan migrasi D1
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_d1_migrations != true }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

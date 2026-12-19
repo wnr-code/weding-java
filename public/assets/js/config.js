@@ -172,11 +172,11 @@ export const CONFIG = {
   /* -------------------------------- Musik -------------------------------- */
   musik: {
     aktif: true,
-    judul: "Musik Arab",
+    judul: "Wedding Nasheed — Muhammad Al Muqit",
     // Jika diisi (mis. "assets/audio/nasheed.mp3"), berkas itu yang diputar.
     // Bila kosong, undangan memakai musik instrumental islami yang dibangkitkan
     // langsung di peramban (Web Audio) sehingga tanpa berkas & bebas royalti.
-    berkas: "/assets/audio/arab.mp3",
+    berkas: "/assets/audio/SueLius_-_Wedding_Nasheed_Muhammad_Al_Muqit-320.mp3",
     volume: 0.65,
   },
 

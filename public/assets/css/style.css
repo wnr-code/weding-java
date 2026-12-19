@@ -1740,7 +1740,7 @@ body:not(.page-ucapan) .hadiah-float { bottom: calc(var(--dock-h) + 8.5rem + env
 /* Linimasa ucapan vertikal: kartu bergulir perlahan, dengan jeda aman untuk dibaca. */
 #carouselUcapan .wish-carousel__stage{height:min(76svh,820px);min-height:320px;padding:0;overflow:hidden;perspective:none;perspective-origin:initial;overscroll-behavior:contain;mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 96%,transparent 100%)}
 #carouselUcapan .wish-carousel__stage::before{display:none}
-#carouselUcapan .wish-carousel__drag-zone{width:100%;height:100%;margin:0;overflow:hidden;touch-action:pan-y;transform:none}
+#carouselUcapan .wish-carousel__drag-zone{width:100%;height:100%;margin:0;overflow:hidden;touch-action:pan-x pinch-zoom;transform:none;user-select:none;-webkit-user-select:none}
 #carouselUcapan .wish-carousel__track{display:flex;flex-direction:column;align-items:stretch;justify-items:initial;gap:1rem;width:100%;transform-style:flat;will-change:transform}
 #carouselUcapan .wish-carousel__track--running{animation:ucapanMarqueeNaik var(--ucapan-marquee-duration,60s) linear infinite}
 #carouselUcapan .wish-carousel__track>.wish-slot{position:relative;inset:auto;display:grid;flex:none;grid-area:auto;width:min(100%,560px);margin:0 auto;transform:none!important;transform-style:flat}

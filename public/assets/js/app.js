@@ -897,30 +897,31 @@ function pasangMarqueeUcapan(id) {
     updateMotion();
   });
   const animasiMarquee = () => track.getAnimations().find((item) => item.effect?.getTiming().iterations === Infinity);
-  const lanjutkanSetelahSentuh = () => {
-    const animasi = sentuhanMarquee?.animasi;
+  const lanjutkanSetelahGeser = (event) => {
+    if (!sentuhanMarquee || event.pointerId !== sentuhanMarquee.id) return;
+    const { animasi } = sentuhanMarquee;
     sentuhanMarquee = null;
+    if (stage.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId);
     if (animasi && playing && inView && !reducedMotion.matches) animasi.play();
+    updateMotion();
   };
-  stage.addEventListener("touchstart", (event) => {
-    if (event.target.closest("button, a, input, textarea, select") || jarakSiklus <= 0) return;
-    const touch = event.changedTouches[0];
+  stage.addEventListener("pointerdown", (event) => {
+    if (!['touch', 'pen'].includes(event.pointerType) || event.target.closest("button, a, input, textarea, select") || jarakSiklus <= 0) return;
     const animasi = animasiMarquee();
     const durasi = Number(animasi?.effect?.getTiming().duration);
-    if (!touch || !animasi || !Number.isFinite(durasi) || durasi <= 0) return;
+    if (!animasi || !Number.isFinite(durasi) || durasi <= 0) return;
     animasi.pause();
-    sentuhanMarquee = { y: touch.clientY, waktu: Number(animasi.currentTime) || 0, durasi, animasi };
-  }, { passive: true });
-  stage.addEventListener("touchmove", (event) => {
-    if (!sentuhanMarquee || jarakSiklus <= 0) return;
-    const touch = event.changedTouches[0];
-    if (!touch) return;
-    const delta = sentuhanMarquee.y - touch.clientY;
+    sentuhanMarquee = { id: event.pointerId, y: event.clientY, waktu: Number(animasi.currentTime) || 0, durasi, animasi };
+    stage.setPointerCapture(event.pointerId);
+  });
+  stage.addEventListener("pointermove", (event) => {
+    if (!sentuhanMarquee || event.pointerId !== sentuhanMarquee.id || jarakSiklus <= 0) return;
+    const delta = sentuhanMarquee.y - event.clientY;
     const waktu = sentuhanMarquee.waktu + (delta / jarakSiklus) * sentuhanMarquee.durasi;
     sentuhanMarquee.animasi.currentTime = ((waktu % sentuhanMarquee.durasi) + sentuhanMarquee.durasi) % sentuhanMarquee.durasi;
-  }, { passive: true });
-  stage.addEventListener("touchend", lanjutkanSetelahSentuh, { passive: true });
-  stage.addEventListener("touchcancel", lanjutkanSetelahSentuh, { passive: true });
+  });
+  stage.addEventListener("pointerup", lanjutkanSetelahGeser);
+  stage.addEventListener("pointercancel", lanjutkanSetelahGeser);
   stage.addEventListener("pointerenter", (event) => { if (event.pointerType === "mouse") { hovered = true; updateMotion(); } });
   stage.addEventListener("pointerleave", () => { hovered = false; updateMotion(); });
   stage.addEventListener("focusin", () => { focused = true; updateMotion(); });

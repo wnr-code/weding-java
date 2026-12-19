@@ -16,8 +16,8 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   const app = await read('public/assets/js/app.js');
   const css = await read('public/assets/css/style.css');
   assert.match(page, /Ucapan terbaru mengalir ke atas/);
-  assert.match(page, /app\.js\?v=ucapan-swipe-124/);
-  assert.match(page, /style\.css\?v=gift-label-icon-138/);
+  assert.match(page, /app\.js\?v=ucapan-swipe-125/);
+  assert.match(page, /style\.css\?v=ucapan-swipe-smooth-139/);
   assert.match(app, /sinkronUcapan = pasangMarqueeUcapan\("carouselUcapan"\)/);
   assert.match(app, /wish-slot--marquee-copy/);
   assert.match(page, /Ketuk Jeda/);
@@ -26,8 +26,10 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   assert.match(css, /@keyframes ucapanMarqueeNaik\{from\{transform:translateY\(0\)\}to\{transform:translateY\(var\(--ucapan-marquee-end,-50%\)\)\}\}/);
   assert.match(app, /controls\.hidden = originals\.length === 0/);
   assert.match(app, /track\.children\.length > 0/);
-  assert.match(app, /stage\.addEventListener\("touchstart"/);
-  assert.match(app, /stage\.addEventListener\("touchend"/);
+  assert.match(app, /stage\.addEventListener\("pointerdown"/);
+  assert.match(app, /stage\.addEventListener\("pointermove"/);
+  assert.match(app, /stage\.addEventListener\("pointerup"/);
+  assert.match(app, /stage\.addEventListener\("pointercancel"/);
   assert.match(app, /animasi\.currentTime =/);
   assert.match(app, /jarakSiklus = distance/);
   assert.match(app, /if \(originals\.length > 0\)/);
@@ -39,6 +41,7 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{#carouselUcapan \.wish-carousel__track--running\{animation:none!important\}\}/);
   assert.match(css, /#carouselUcapan \.wish-carousel__track>.wish-slot\{width:min\(88%,440px\);height:auto;min-height:0\}/);
   assert.match(css, /overflow-wrap:anywhere;word-break:normal/);
+  assert.match(css, /touch-action:pan-x pinch-zoom;transform:none;user-select:none/);
   assert.doesNotMatch(css, /#carouselUcapan[^}]*line-clamp/);
   assert.match(app, /document\.visibilityState === "visible"/);
 });

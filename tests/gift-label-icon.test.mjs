@@ -22,6 +22,6 @@ test('nama pengirim tanda kasih selalu di bawah label dan tampil lebih spesial d
   assert.match(app, /isi\.append\(labelKiriman\(data\.uji \? "Kiriman Uji · Bukan Hadiah" : "Tanda Kasih", data\.uji \? "uji" : "hadiah"\), nama\)/);
   assert.match(css, /\.wish--hadiah \.wish__kind--hadiah \{ display: flex; width: fit-content; \}/);
   assert.match(css, /\.wish--hadiah \.wish__name \{[^}]*font-family: "Cormorant Garamond", serif;[^}]*color: var\(--gold-deep\)/);
-  assert.match(html, /app\.js\?v=ucapan-swipe-124/);
-  assert.match(html, /style\.css\?v=gift-label-icon-138/);
+  assert.match(html, /app\.js\?v=ucapan-swipe-125/);
+  assert.match(html, /style\.css\?v=ucapan-swipe-smooth-139/);
 });

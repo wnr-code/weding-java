@@ -458,7 +458,17 @@ function badgeKehadiran(item) {
 function labelKiriman(teks, gaya) {
   const label = document.createElement("span");
   label.className = `wish__kind wish__kind--${gaya}`;
-  label.textContent = teks;
+  label.append(document.createTextNode(teks));
+  if (gaya === "hadiah") {
+    const ikon = document.createElement("img");
+    ikon.className = "wish__kind-icon";
+    ikon.src = "/assets/img/ikon/gold/hadiah.png";
+    ikon.alt = "";
+    ikon.setAttribute("aria-hidden", "true");
+    ikon.width = 24;
+    ikon.height = 24;
+    label.append(ikon);
+  }
   return label;
 }
 

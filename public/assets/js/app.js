@@ -575,9 +575,26 @@ function buatReaksi() {
   return reaksi;
 }
 
+let nomorBalasan = 0;
 function buatBalasan(kalimat, waktuKiriman) {
+  const disclosure = document.createElement("div");
+  disclosure.className = "wish__reply-disclosure";
+  const toggle = document.createElement("button");
+  toggle.className = "wish__reply-toggle";
+  toggle.type = "button";
+  toggle.textContent = `Lihat balasan ${M.pria.panggilan} & ${M.wanita.panggilan}`;
+  toggle.setAttribute("aria-expanded", "false");
   const reply = document.createElement("div");
   reply.className = "wish__reply";
+  reply.id = `balasan-ucapan-${++nomorBalasan}`;
+  reply.hidden = true;
+  toggle.setAttribute("aria-controls", reply.id);
+  toggle.addEventListener("click", () => {
+    const terbuka = toggle.getAttribute("aria-expanded") !== "true";
+    toggle.setAttribute("aria-expanded", String(terbuka));
+    toggle.textContent = terbuka ? "Tutup balasan" : `Lihat balasan ${M.pria.panggilan} & ${M.wanita.panggilan}`;
+    reply.hidden = !terbuka;
+  });
   const replyAvatar = document.createElement("span");
   replyAvatar.className = "wish__reply-avatar";
   replyAvatar.setAttribute("aria-hidden", "true");
@@ -604,7 +621,8 @@ function buatBalasan(kalimat, waktuKiriman) {
   text.textContent = kalimat;
   bubble.append(author, label, text);
   reply.append(replyAvatar, bubble);
-  return reply;
+  disclosure.append(toggle, reply);
+  return disclosure;
 }
 
 function perbaruiStatistik(data) {
@@ -877,28 +895,34 @@ function pasangMarqueeUcapan(id) {
     const originals = [...track.children].filter((item) => !item.classList.contains("wish-slot--marquee-copy"));
     track.querySelectorAll(".wish-slot--marquee-copy").forEach((copy) => copy.remove());
     root.hidden = originals.length === 0;
-    controls.hidden = originals.length < 2;
+    controls.hidden = originals.length === 0;
     arrows.forEach((arrow) => { arrow.hidden = true; });
     count.hidden = true;
     track.setAttribute("aria-live", "off");
     track.style.removeProperty("transform");
     track.style.animationDuration = `${Math.max(28, originals.length * 15)}s`;
+    track.style.removeProperty("--ucapan-marquee-end");
     originals.forEach((card) => {
       card.classList.remove("wish--terlihat");
       card.removeAttribute("aria-hidden");
       card.style.removeProperty("transform");
       card.style.removeProperty("--card-angle");
     });
-    if (originals.length > 1) {
+    let firstCopy = null;
+    if (originals.length > 0) {
       const copies = document.createDocumentFragment();
       originals.forEach((card) => {
         const copy = card.cloneNode(true);
         copy.classList.add("wish-slot--marquee-copy");
         copy.setAttribute("aria-hidden", "true");
+        copy.inert = true;
         copy.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
         copies.append(copy);
       });
+      firstCopy = copies.firstElementChild;
       track.append(copies);
+      const distance = firstCopy.getBoundingClientRect().top - originals[0].getBoundingClientRect().top;
+      track.style.setProperty("--ucapan-marquee-end", `${-distance}px`);
     }
     updateMotion();
   };

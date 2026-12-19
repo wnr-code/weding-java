@@ -851,7 +851,7 @@ function pasangMarqueeUcapan(id) {
   const count = controls.querySelector("[data-slide-count]");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let playing = !reducedMotion.matches;
-  let inView = !("IntersectionObserver" in window);
+  let inView = document.visibilityState === "visible";
   let hovered = false;
   let focused = false;
 
@@ -862,11 +862,10 @@ function pasangMarqueeUcapan(id) {
     play.setAttribute("aria-label", playing ? "Jeda linimasa ucapan" : "Putar linimasa ucapan");
   };
 
-  const observer = "IntersectionObserver" in window ? new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
+  document.addEventListener("visibilitychange", () => {
+    inView = document.visibilityState === "visible";
     updateMotion();
-  }, { threshold: .08 }) : null;
-  observer?.observe(stage);
+  });
   stage.addEventListener("pointerenter", (event) => { if (event.pointerType === "mouse") { hovered = true; updateMotion(); } });
   stage.addEventListener("pointerleave", () => { hovered = false; updateMotion(); });
   stage.addEventListener("focusin", () => { focused = true; updateMotion(); });

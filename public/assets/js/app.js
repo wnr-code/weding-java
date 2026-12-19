@@ -882,6 +882,8 @@ function pasangMarqueeUcapan(id) {
   let inView = document.visibilityState === "visible";
   let hovered = false;
   let focused = false;
+  let jarakSiklus = 0;
+  let sentuhanMarquee = null;
 
   const updateMotion = () => {
     const run = playing && inView && !hovered && !focused && !reducedMotion.matches && track.children.length > 0;
@@ -894,6 +896,31 @@ function pasangMarqueeUcapan(id) {
     inView = document.visibilityState === "visible";
     updateMotion();
   });
+  const animasiMarquee = () => track.getAnimations().find((item) => item.effect?.getTiming().iterations === Infinity);
+  const lanjutkanSetelahSentuh = () => {
+    const animasi = sentuhanMarquee?.animasi;
+    sentuhanMarquee = null;
+    if (animasi && playing && inView && !reducedMotion.matches) animasi.play();
+  };
+  stage.addEventListener("touchstart", (event) => {
+    if (event.target.closest("button, a, input, textarea, select") || jarakSiklus <= 0) return;
+    const touch = event.changedTouches[0];
+    const animasi = animasiMarquee();
+    const durasi = Number(animasi?.effect?.getTiming().duration);
+    if (!touch || !animasi || !Number.isFinite(durasi) || durasi <= 0) return;
+    animasi.pause();
+    sentuhanMarquee = { y: touch.clientY, waktu: Number(animasi.currentTime) || 0, durasi, animasi };
+  }, { passive: true });
+  stage.addEventListener("touchmove", (event) => {
+    if (!sentuhanMarquee || jarakSiklus <= 0) return;
+    const touch = event.changedTouches[0];
+    if (!touch) return;
+    const delta = sentuhanMarquee.y - touch.clientY;
+    const waktu = sentuhanMarquee.waktu + (delta / jarakSiklus) * sentuhanMarquee.durasi;
+    sentuhanMarquee.animasi.currentTime = ((waktu % sentuhanMarquee.durasi) + sentuhanMarquee.durasi) % sentuhanMarquee.durasi;
+  }, { passive: true });
+  stage.addEventListener("touchend", lanjutkanSetelahSentuh, { passive: true });
+  stage.addEventListener("touchcancel", lanjutkanSetelahSentuh, { passive: true });
   stage.addEventListener("pointerenter", (event) => { if (event.pointerType === "mouse") { hovered = true; updateMotion(); } });
   stage.addEventListener("pointerleave", () => { hovered = false; updateMotion(); });
   stage.addEventListener("focusin", () => { focused = true; updateMotion(); });
@@ -919,6 +946,7 @@ function pasangMarqueeUcapan(id) {
       card.style.removeProperty("--card-angle");
     });
     let firstCopy = null;
+    jarakSiklus = 0;
     if (originals.length > 0) {
       const copies = document.createDocumentFragment();
       originals.forEach((card) => {
@@ -932,6 +960,7 @@ function pasangMarqueeUcapan(id) {
       firstCopy = copies.firstElementChild;
       track.append(copies);
       const distance = firstCopy.getBoundingClientRect().top - originals[0].getBoundingClientRect().top;
+      jarakSiklus = distance;
       track.style.setProperty("--ucapan-marquee-end", `${-distance}px`);
     }
     updateMotion();

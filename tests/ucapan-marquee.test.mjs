@@ -17,11 +17,12 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   const css = await read('public/assets/css/style.css');
   assert.match(page, /Ucapan terbaru mengalir ke atas/);
   assert.match(page, /app\.js\?v=film-credits-121/);
-  assert.match(page, /style\.css\?v=film-credits-135/);
+  assert.match(page, /style\.css\?v=film-credits-136/);
   assert.match(app, /sinkronUcapan = pasangMarqueeUcapan\("carouselUcapan"\)/);
   assert.match(app, /wish-slot--marquee-copy/);
   assert.match(page, /Ketuk Jeda/);
   assert.match(css, /#carouselUcapan \.wish-carousel__track--running\{animation:ucapanMarqueeNaik/);
+  assert.doesNotMatch(css, /#carouselUcapan \.wish-carousel__track\{[^}]*transform:none!important/);
   assert.match(css, /@keyframes ucapanMarqueeNaik\{from\{transform:translateY\(0\)\}to\{transform:translateY\(var\(--ucapan-marquee-end,-50%\)\)\}\}/);
   assert.match(app, /controls\.hidden = originals\.length === 0/);
   assert.match(app, /track\.children\.length > 0/);

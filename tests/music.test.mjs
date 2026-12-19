@@ -4,10 +4,10 @@ import { Music } from '../public/assets/js/music.js';
 
 test('musik undangan memakai berkas Arab dari Drive dan asetnya tersedia', async () => {
   const CONFIG = (await import('../public/assets/js/config.js?music-test')).default;
-  assert.equal(CONFIG.musik.berkas, '/assets/audio/arab.mp3');
-  assert.equal(CONFIG.musik.judul, 'Musik Arab');
+  assert.equal(CONFIG.musik.berkas, '/assets/audio/SueLius_-_Wedding_Nasheed_Muhammad_Al_Muqit-320.mp3');
+  assert.equal(CONFIG.musik.judul, 'Wedding Nasheed — Muhammad Al Muqit');
   const { stat } = await import('node:fs/promises');
-  assert.ok((await stat(new URL('../public/assets/audio/arab.mp3', import.meta.url))).size > 100_000);
+  assert.ok((await stat(new URL('../public/assets/audio/SueLius_-_Wedding_Nasheed_Muhammad_Al_Muqit-320.mp3', import.meta.url))).size > 1_000_000);
 });
 
 test('Musik: menolak autoplay, mencoba lagi dengan audio yang sama, dan tetap mengulang', async (t) => {

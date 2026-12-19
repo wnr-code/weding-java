@@ -16,12 +16,16 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   const app = await read('public/assets/js/app.js');
   const css = await read('public/assets/css/style.css');
   assert.match(page, /Ucapan terbaru mengalir ke atas/);
-  assert.match(page, /app\.js\?v=linimasa-marquee-118/);
-  assert.match(page, /style\.css\?v=linimasa-marquee-132/);
+  assert.match(page, /app\.js\?v=linimasa-marquee-119/);
+  assert.match(page, /style\.css\?v=linimasa-marquee-133/);
   assert.match(app, /sinkronUcapan = pasangMarqueeUcapan\("carouselUcapan"\)/);
   assert.match(app, /wish-slot--marquee-copy/);
   assert.match(page, /Ketuk Jeda/);
   assert.match(css, /#carouselUcapan \.wish-carousel__track--running\{animation:ucapanMarqueeNaik/);
   assert.match(css, /@keyframes ucapanMarqueeNaik\{from\{transform:translateY\(0\)\}to\{transform:translateY\(-50%\)\}\}/);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{#carouselUcapan \.wish-carousel__track--running\{animation:none!important\}\}/);
+  assert.match(css, /#carouselUcapan \.wish-carousel__track>.wish-slot\{width:min\(88%,440px\);height:auto;min-height:0\}/);
+  assert.match(css, /overflow-wrap:anywhere;word-break:normal/);
+  assert.doesNotMatch(css, /#carouselUcapan[^}]*line-clamp/);
+  assert.match(app, /document\.visibilityState === "visible"/);
 });

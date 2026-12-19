@@ -839,6 +839,72 @@ function pasangCarousel(id) {
   };
 }
 
+function pasangMarqueeUcapan(id) {
+  const root = document.getElementById(id);
+  const stage = root?.querySelector(".wish-carousel__stage");
+  const track = root?.querySelector(".wish-carousel__track");
+  const controls = root?.querySelector(".wish-carousel__controls");
+  if (!root || !stage || !track || !controls) return () => {};
+
+  const play = controls.querySelector("[data-slide-play]");
+  const arrows = controls.querySelectorAll("[data-slide]");
+  const count = controls.querySelector("[data-slide-count]");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let playing = !reducedMotion.matches;
+  let inView = !("IntersectionObserver" in window);
+  let hovered = false;
+  let focused = false;
+
+  const updateMotion = () => {
+    const run = playing && inView && !hovered && !focused && !reducedMotion.matches && track.children.length > 1;
+    track.classList.toggle("wish-carousel__track--running", run);
+    play.textContent = playing ? "Jeda" : "Putar";
+    play.setAttribute("aria-label", playing ? "Jeda linimasa ucapan" : "Putar linimasa ucapan");
+  };
+
+  const observer = "IntersectionObserver" in window ? new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    updateMotion();
+  }, { threshold: .08 }) : null;
+  observer?.observe(stage);
+  stage.addEventListener("pointerenter", (event) => { if (event.pointerType === "mouse") { hovered = true; updateMotion(); } });
+  stage.addEventListener("pointerleave", () => { hovered = false; updateMotion(); });
+  stage.addEventListener("focusin", () => { focused = true; updateMotion(); });
+  stage.addEventListener("focusout", () => { queueMicrotask(() => { focused = stage.contains(document.activeElement); updateMotion(); }); });
+  play.addEventListener("click", () => { playing = !playing; updateMotion(); });
+  reducedMotion.addEventListener?.("change", updateMotion);
+
+  return (reset = false) => {
+    const originals = [...track.children].filter((item) => !item.classList.contains("wish-slot--marquee-copy"));
+    track.querySelectorAll(".wish-slot--marquee-copy").forEach((copy) => copy.remove());
+    root.hidden = originals.length === 0;
+    controls.hidden = originals.length < 2;
+    arrows.forEach((arrow) => { arrow.hidden = true; });
+    count.hidden = true;
+    track.setAttribute("aria-live", "off");
+    track.style.removeProperty("transform");
+    track.style.animationDuration = `${Math.max(28, originals.length * 15)}s`;
+    originals.forEach((card) => {
+      card.classList.remove("wish--terlihat");
+      card.removeAttribute("aria-hidden");
+      card.style.removeProperty("transform");
+      card.style.removeProperty("--card-angle");
+    });
+    if (originals.length > 1) {
+      const copies = document.createDocumentFragment();
+      originals.forEach((card) => {
+        const copy = card.cloneNode(true);
+        copy.classList.add("wish-slot--marquee-copy");
+        copy.setAttribute("aria-hidden", "true");
+        copy.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
+        copies.append(copy);
+      });
+      track.append(copies);
+    }
+    updateMotion();
+  };
+}
+
 let sinkronUcapan = () => {};
 
 async function muatUcapan({ reset = false } = {}) {
@@ -1296,7 +1362,7 @@ function mulai() {
   if (kembali) {
     kembali.href = personalisasi(kembali.getAttribute("href"));
     document.title = `Ucapan & Kehadiran · ${CONFIG.meta.judul}`;
-    sinkronUcapan = pasangCarousel("carouselUcapan");
+    sinkronUcapan = pasangMarqueeUcapan("carouselUcapan");
     pasangFormUcapan();
     pasangTarikMuatUlang();
     pasangPartikel();

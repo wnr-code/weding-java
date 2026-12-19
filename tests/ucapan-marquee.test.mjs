@@ -16,7 +16,7 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   const app = await read('public/assets/js/app.js');
   const css = await read('public/assets/css/style.css');
   assert.match(page, /Ucapan terbaru mengalir ke atas/);
-  assert.match(page, /app\.js\?v=ucapan-swipe-125/);
+  assert.match(page, /app\.js\?v=ucapan-swipe-126/);
   assert.match(page, /style\.css\?v=ucapan-swipe-smooth-139/);
   assert.match(app, /sinkronUcapan = pasangMarqueeUcapan\("carouselUcapan"\)/);
   assert.match(app, /wish-slot--marquee-copy/);
@@ -30,10 +30,13 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   assert.match(app, /stage\.addEventListener\("pointermove"/);
   assert.match(app, /stage\.addEventListener\("pointerup"/);
   assert.match(app, /stage\.addEventListener\("pointercancel"/);
+  assert.match(app, /fokusKeyboard = false/);
+  assert.match(app, /focused = fokusKeyboard/);
+  assert.match(app, /stage\.addEventListener\("wish:reply-toggle", \(\) => requestAnimationFrame\(sinkronSalinan\)\)/);
+  assert.match(app, /disclosure\.dispatchEvent\(new Event\("wish:reply-toggle"/);
   assert.match(app, /animasi\.currentTime =/);
   assert.match(app, /jarakSiklus = distance/);
-  assert.match(app, /if \(originals\.length > 0\)/);
-  assert.match(app, /if \(originals\.length > 0\)/);
+  assert.match(app, /if \(!originals\.length\) return/);
   assert.match(app, /wish__reply-disclosure/);
   assert.match(app, /aria-expanded/);
   assert.match(app, /reply\.hidden = true/);

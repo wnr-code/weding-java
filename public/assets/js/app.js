@@ -604,6 +604,7 @@ function buatBalasan(kalimat, waktuKiriman) {
     toggle.setAttribute("aria-expanded", String(terbuka));
     toggle.textContent = terbuka ? "Tutup balasan" : `Lihat balasan ${M.pria.panggilan} & ${M.wanita.panggilan}`;
     reply.hidden = !terbuka;
+    disclosure.dispatchEvent(new Event("wish:reply-toggle", { bubbles: true }));
   });
   const replyAvatar = document.createElement("span");
   replyAvatar.className = "wish__reply-avatar";
@@ -882,6 +883,7 @@ function pasangMarqueeUcapan(id) {
   let inView = document.visibilityState === "visible";
   let hovered = false;
   let focused = false;
+  let fokusKeyboard = false;
   let jarakSiklus = 0;
   let sentuhanMarquee = null;
 
@@ -891,8 +893,28 @@ function pasangMarqueeUcapan(id) {
     play.textContent = playing ? "Jeda" : "Putar";
     play.setAttribute("aria-label", playing ? "Jeda linimasa ucapan" : "Putar linimasa ucapan");
   };
+  const sinkronSalinan = () => {
+    const originals = [...track.children].filter((item) => !item.classList.contains("wish-slot--marquee-copy"));
+    track.querySelectorAll(".wish-slot--marquee-copy").forEach((copy) => copy.remove());
+    jarakSiklus = 0;
+    if (!originals.length) return;
+    const copies = document.createDocumentFragment();
+    originals.forEach((card) => {
+      const copy = card.cloneNode(true);
+      copy.classList.add("wish-slot--marquee-copy");
+      copy.setAttribute("aria-hidden", "true");
+      copy.inert = true;
+      copy.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
+      copies.append(copy);
+    });
+    const firstCopy = copies.firstElementChild;
+    track.append(copies);
+    const distance = firstCopy.getBoundingClientRect().top - originals[0].getBoundingClientRect().top;
+    jarakSiklus = distance;
+    track.style.setProperty("--ucapan-marquee-end", `${-distance}px`);
+  };
 
-  document.addEventListener("visibilitychange", () => {
+  document.addEventListener("visibilitychange", () => {ಟ್
     inView = document.visibilityState === "visible";
     updateMotion();
   });
@@ -906,6 +928,8 @@ function pasangMarqueeUcapan(id) {
     updateMotion();
   };
   stage.addEventListener("pointerdown", (event) => {
+    fokusKeyboard = false;
+    if (focused) { focused = false; updateMotion(); }
     if (!['touch', 'pen'].includes(event.pointerType) || event.target.closest("button, a, input, textarea, select") || jarakSiklus <= 0) return;
     const animasi = animasiMarquee();
     const durasi = Number(animasi?.effect?.getTiming().duration);
@@ -924,8 +948,10 @@ function pasangMarqueeUcapan(id) {
   stage.addEventListener("pointercancel", lanjutkanSetelahGeser);
   stage.addEventListener("pointerenter", (event) => { if (event.pointerType === "mouse") { hovered = true; updateMotion(); } });
   stage.addEventListener("pointerleave", () => { hovered = false; updateMotion(); });
-  stage.addEventListener("focusin", () => { focused = true; updateMotion(); });
-  stage.addEventListener("focusout", () => { queueMicrotask(() => { focused = stage.contains(document.activeElement); updateMotion(); }); });
+  stage.addEventListener("keydown", (event) => { if (["Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) fokusKeyboard = true; });
+  stage.addEventListener("focusin", () => { focused = fokusKeyboard; updateMotion(); });
+  stage.addEventListener("focusout", () => { queueMicrotask(() => { focused = fokusKeyboard && stage.contains(document.activeElement); updateMotion(); }); });
+  stage.addEventListener("wish:reply-toggle", () => requestAnimationFrame(sinkronSalinan));
   play.addEventListener("click", () => { playing = !playing; updateMotion(); });
   reducedMotion.addEventListener?.("change", updateMotion);
 
@@ -946,24 +972,7 @@ function pasangMarqueeUcapan(id) {
       card.style.removeProperty("transform");
       card.style.removeProperty("--card-angle");
     });
-    let firstCopy = null;
-    jarakSiklus = 0;
-    if (originals.length > 0) {
-      const copies = document.createDocumentFragment();
-      originals.forEach((card) => {
-        const copy = card.cloneNode(true);
-        copy.classList.add("wish-slot--marquee-copy");
-        copy.setAttribute("aria-hidden", "true");
-        copy.inert = true;
-        copy.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
-        copies.append(copy);
-      });
-      firstCopy = copies.firstElementChild;
-      track.append(copies);
-      const distance = firstCopy.getBoundingClientRect().top - originals[0].getBoundingClientRect().top;
-      jarakSiklus = distance;
-      track.style.setProperty("--ucapan-marquee-end", `${-distance}px`);
-    }
+    sinkronSalinan();
     updateMotion();
   };
 }

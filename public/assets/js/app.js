@@ -874,7 +874,7 @@ function pasangMarqueeUcapan(id) {
   let focused = false;
 
   const updateMotion = () => {
-    const run = playing && inView && !hovered && !focused && !reducedMotion.matches && track.children.length > 1;
+    const run = playing && inView && !hovered && !focused && !reducedMotion.matches && track.children.length > 0;
     track.classList.toggle("wish-carousel__track--running", run);
     play.textContent = playing ? "Jeda" : "Putar";
     play.setAttribute("aria-label", playing ? "Jeda linimasa ucapan" : "Putar linimasa ucapan");

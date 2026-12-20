@@ -1479,6 +1479,9 @@ async function tampilkanTandaKasih(sinkron) {
 
 /* --------------------------------- Inisialisasi -------------------------- */
 function mulai() {
+  // Pasang interaksi buka sampul sebelum inisialisasi opsional lain agar tidak terkunci jika ada galat.
+  on($("#btnBuka"), "click", () => bukaUndangan());
+  if (location.hash === "#salam") bukaUndangan();
   const rujukanAyat = $("a[data-bind='ayatSumber']");
   if (rujukanAyat) rujukanAyat.href = `https://quran.cgs.my.id/#/surah/${ayat.surah}/${ayat.nomor}`;
   injectOrnaments();
@@ -1528,23 +1531,10 @@ function mulai() {
   pasangGulir();
   siapkanReveal();
 
-  on($("#btnBuka"), "click", () => bukaUndangan());
-  if (location.hash === "#salam") bukaUndangan();
-
   perbaruiGulir();
 
-  const loader = $("#loader");
-  let loaderDitutup = false;
-  const tutupLoader = () => {
-    if (loaderDitutup) return;
-    loaderDitutup = true;
-    loader?.classList.add("is-done");
-    setTimeout(() => { if (loader) loader.hidden = true; }, 350);
-  };
-  // Penutup hanya menunggu DOM dan inisialisasi antarmuka, bukan semua gambar/asset.
-  requestAnimationFrame(() => setTimeout(tutupLoader, 100));
-  // Pengaman untuk perangkat yang lambat menjalankan animasi frame.
-  setTimeout(tutupLoader, 1800);
+  window.__undanganSiap = true;
+  window.__tutupLoaderUndangan?.();
 }
 
 if (document.readyState === "loading") {

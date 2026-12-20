@@ -4,12 +4,17 @@ import { readFile } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
 
-test('loader halaman awal selesai setelah antarmuka siap tanpa menunggu seluruh aset', async () => {
+test('loader memiliki watchdog mandiri dan tidak menunggu semua aset', async () => {
+  const page = await read('public/index.html');
   const app = await read('public/assets/js/app.js');
   const css = await read('public/assets/css/style.css');
-  const awal = app.slice(app.indexOf('let loaderDitutup'), app.indexOf('setTimeout(tutupLoader, 1800);') + 'setTimeout(tutupLoader, 1800);'.length);
-  assert.match(awal, /requestAnimationFrame\(\(\) => setTimeout\(tutupLoader, 100\)\)/);
-  assert.match(awal, /setTimeout\(tutupLoader, 1800\)/);
-  assert.doesNotMatch(awal, /addEventListener\("load"/);
+  assert.match(page, /window\.__tutupLoaderUndangan = tutup/);
+  assert.match(page, /DOMContentLoaded", \(\) => setTimeout\(tutup, 120\)/);
+  assert.match(page, /setTimeout\(tutup, 4500\)/);
+  assert.match(page, /if \(window\.__undanganSiap\) return/);
+  assert.match(page, /document\.getElementById\("cover"\)\?\.classList\.add\("is-open"\)/);
+  assert.match(app, /window\.__undanganSiap = true/);
+  assert.match(app, /window\.__tutupLoaderUndangan\?\.\(\)/);
+  assert.ok(app.indexOf('on($("#btnBuka")') < app.indexOf('injectOrnaments();'));
   assert.match(css, /\.loader \{[^}]*transition: opacity \.35s ease, visibility \.35s/s);
 });

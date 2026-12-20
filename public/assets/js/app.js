@@ -1536,6 +1536,7 @@ function mulai() {
   jalankanAman("status gulir", perbaruiGulir);
 
   if (location.hash === "#salam") jalankanAman("buka undangan dari tautan", () => bukaUndangan());
+  window.__undanganSiap = true;
   window.__tutupLoaderUndangan?.();
 }
 

@@ -116,6 +116,12 @@ test("validasi: karakter kendali dibersihkan dan spasi dirapikan", () => {
   assert.equal(hasil.data.pesan, "Barakallahu lakuma\n\namin");
 });
 
+test("validasi: URL pada pesan ucapan dibuang", () => {
+  const hasil = validasiUcapan({ nama: "Ali", kehadiran: "hadir", pesan: "Doa untuk kalian https://example.com dan www.contoh.id/path" });
+  assert.equal(hasil.ok, true);
+  assert.equal(hasil.data.pesan, "Doa untuk kalian dan");
+});
+
 test("validasi: pesan melebihi batas ditolak", () => {
   const hasil = validasiUcapan({ nama: "Ali", kehadiran: "hadir", pesan: "x".repeat(BATAS.pesanMax + 1) });
   assert.equal(hasil.ok, false);

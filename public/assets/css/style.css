@@ -1756,7 +1756,11 @@ body:not(.page-ucapan) .hadiah-float { bottom: calc(var(--dock-h) + 8.5rem + env
 
 /* Kartu marquee dibuat lebih ringkas, tetapi tinggi mengikuti isi agar pesan utuh. */
 #carouselUcapan .wish-carousel__track>.wish-slot{width:min(96%,720px);height:auto;min-height:0}
-#carouselUcapan .wish-carousel__track .wish__front{height:auto;min-height:0;padding:.82rem .82rem 3rem;overflow:visible;overflow-wrap:anywhere}
+#carouselUcapan .wish-carousel__track .wish__front{height:auto;min-height:0;padding:.82rem .82rem 3rem;overflow:visible;overflow-wrap:anywhere;align-content:start}
+#carouselUcapan .wish-carousel__track .wish__body{min-width:0;align-self:start}
+#carouselUcapan .wish-carousel__track .wish__msg{max-height:none;overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+#carouselUcapan .wish-carousel__track .wish__city,
+#carouselUcapan .wish-carousel__track .wish__reply-label{min-width:0;overflow-wrap:anywhere;line-height:1.55}
 #carouselUcapan .wish-carousel__track .wish__body,
 #carouselUcapan .wish-carousel__track .wish__msg,
 #carouselUcapan .wish-carousel__track .wish__reply{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal}

@@ -517,7 +517,16 @@ function buatWaktuKiriman(iso) {
   return waktu;
 }
 
+const POLA_URL_UCAPAN = /(?:https?:\/\/|www\.)\S+|\b(?:[a-z0-9-]+\.)+(?:com|net|org|id|edu|gov|info|biz|app|site|xyz)(?:\/\S*)?/giu;
+function teksUcapanTanpaUrl(teks) {
+  return String(teks ?? "").replace(POLA_URL_UCAPAN, "").split(/\r?\n/)
+    .map((baris) => baris.replace(/[ \t]{2,}/g, " ").trim())
+    .filter(Boolean).join("\n");
+}
+
 function buatKartuUcapan(item, urutan) {
+  const teksPesan = teksUcapanTanpaUrl(item.pesan);
+  const itemUntukBalasan = { ...item, pesan: teksPesan };
   const li = document.createElement("li");
   li.className = "wish-slot";
 
@@ -558,16 +567,16 @@ function buatKartuUcapan(item, urutan) {
     body.append(kota);
   }
 
-  if (item.pesan) {
+  if (teksPesan) {
     const msg = document.createElement("p");
     msg.className = "wish__msg";
-    msg.textContent = item.pesan;
+    msg.textContent = teksPesan;
     body.appendChild(msg);
   }
 
   body.append(buatReaksi());
   pasangWajahKartu(li, av, body, urutan);
-  li.querySelector(".wish__front").append(buatBalasan(pilihBalasan(item), item.created_at));
+  li.querySelector(".wish__front").append(buatBalasan(pilihBalasan(itemUntukBalasan), item.created_at));
   return li;
 }
 

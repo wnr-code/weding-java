@@ -178,6 +178,7 @@ export const CONFIG = {
     // langsung di peramban (Web Audio) sehingga tanpa berkas & bebas royalti.
     berkas: "/assets/audio/SueLius_-_Wedding_Nasheed_Muhammad_Al_Muqit-320.mp3",
     volume: 0.65,
+    mulaiPada: 4,
   },
 
   /* ------------------------------ Ucapan/RSVP ---------------------------- */

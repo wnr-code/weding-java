@@ -16,7 +16,7 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   const app = await read('public/assets/js/app.js');
   const css = await read('public/assets/css/style.css');
   assert.match(page, /Ucapan terbaru mengalir ke atas/);
-  assert.match(page, /app\.js\?v=ucapan-swipe-126/);
+  assert.match(page, /app\.js\?v=nasheed-cut-127/);
   assert.match(page, /style\.css\?v=ucapan-swipe-smooth-139/);
   assert.match(app, /sinkronUcapan = pasangMarqueeUcapan\("carouselUcapan"\)/);
   assert.match(app, /wish-slot--marquee-copy/);

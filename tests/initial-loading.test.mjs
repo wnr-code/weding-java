@@ -11,12 +11,12 @@ test('loader memiliki watchdog mandiri dan tidak menunggu semua aset', async () 
   assert.match(page, /window\.__tutupLoaderUndangan = tutup/);
   assert.match(page, /DOMContentLoaded", \(\) => setTimeout\(tutup, 120\)/);
   assert.match(page, /setTimeout\(tutup, 4500\)/);
-  assert.match(page, /if \(window\.__undanganSiap\) return/);
-  assert.match(page, /cover\?\.classList\.add\("is-open"\)/);
-  assert.match(page, /main\.querySelectorAll\("\.reveal, \.divider"\)\.forEach\(\(item\) => item\.classList\.add\("is-in"\)\)/);
-  assert.match(page, /requestAnimationFrame\(\(\) => window\.scrollTo\(0, 0\)\)/);
-  assert.match(app, /window\.__undanganSiap = true/);
+  assert.doesNotMatch(page, /__undanganSiap|main\.hidden = false|querySelectorAll\("\.reveal, \.divider"\)/);
   assert.match(app, /window\.__tutupLoaderUndangan\?\.\(\)/);
+  assert.match(app, /musicFloat\?\.classList\.add\("is-visible"\)/);
+  assert.match(app, /if \(hadiahFloat && hadiahTersedia\(\)\) hadiahFloat\.hidden = false/);
+  assert.match(app, /jalankanAman\("partikel", pasangPartikel\)/);
+  assert.match(app, /jalankanAman\("animasi tampil", siapkanReveal\)/);
   assert.match(app, /jalankanAman\("teks dan foto mempelai", isiTeks\)/);
   assert.match(app, /jalankanAman\("musik", pasangMusik\)/);
   assert.match(page, /src="\/assets\/img\/portrait-the-groom-v6\.jpg" data-bind-src="fotoPria"/);

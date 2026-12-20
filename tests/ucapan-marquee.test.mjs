@@ -11,6 +11,19 @@ test('UI linimasa carousel lama tersimpan sebelum diganti marquee', async () => 
   assert.match(backup, /data-slide-play/);
 });
 
+test('Pilihan ucapan menampilkan judul horizontal dan mengisi pesan lengkap', async () => {
+  const page = await read('public/ucapan/index.html');
+  const app = await read('public/assets/js/app.js');
+  const css = await read('public/assets/css/style.css');
+  assert.equal((page.match(/class="wish-prompt"/g) || []).length, 10);
+  assert.match(page, /aria-label="Pilihan judul ucapan"/);
+  assert.match(app, /const UCAPAN_TEMPLATE = \[/);
+  assert.match(app, /pesan\.value = isiUcapan/);
+  assert.match(app, /pilihan\.setAttribute\("aria-pressed"/);
+  assert.match(css, /\.wish-prompt-list\s*\{[^}]*overflow-x:\s*auto/);
+  assert.match(css, /\.wish-prompt-list\s*\{[^}]*scroll-snap-type:\s*x mandatory/);
+});
+
 test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati reduced motion', async () => {
   const page = await read('public/ucapan/index.html');
   const app = await read('public/assets/js/app.js');
@@ -18,8 +31,8 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   assert.match(page, /Linimasa ini menampilkan ucapan, doa, serta konfirmasi kehadiran terbaru/);
   assert.match(page, /Gunakan tombol Jeda untuk menghentikan linimasa sementara/);
   assert.doesNotMatch(page, /Balasan dibuat otomatis/);
-  assert.match(page, /app\.js\?v=ucapan-meta-align-146/);
-  assert.match(page, /style\.css\?v=ucapan-meta-align-146/);
+  assert.match(page, /app\.js\?v=ucapan-prompt-carousel-147/);
+  assert.match(page, /style\.css\?v=ucapan-prompt-carousel-147/);
   assert.match(app, /sinkronUcapan = pasangMarqueeUcapan\("carouselUcapan"\)/);
   assert.match(app, /wish-slot--marquee-copy/);
   assert.match(app, /copy\.inert = false/);

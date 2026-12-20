@@ -23,7 +23,7 @@
   <meta name="twitter:image:alt" content="Foto Ja’far dan Iklimah, kedua mempelai" />
 
   <link rel="icon" href="/assets/img/ikon/mempelai-baru-192.png" type="image/png" sizes="192x192" />
-  <link rel="stylesheet" href="/assets/css/style.css?v=ucapan-meta-align-146" />
+  <link rel="stylesheet" href="/assets/css/style.css?v=ucapan-prompt-carousel-147" />
   <style id="quick-actions-critical">
     #quickActions{position:fixed;z-index:90;top:50%;right:.55rem;bottom:auto;left:auto;display:grid;justify-items:center;gap:.2rem;width:62px;padding:.45rem .3rem;border:1px solid #d7bf8b;border-radius:22px;background:rgba(255,250,240,.96);box-shadow:0 8px 24px #39271438;backdrop-filter:blur(12px);transform:translateY(-50%);transition:transform .25s ease}
     #quickActions[data-collapsed="true"]{transform:translate(calc(100% - 18px),-50%)}
@@ -151,6 +151,18 @@
 
               <div class="field">
                 <label for="inPesan">Ucapan &amp; doa <span class="muted">(opsional)</span></label>
+                <div class="wish-prompt-list" id="wishPromptList" role="group" aria-label="Pilihan judul ucapan">
+                  <button class="wish-prompt" type="button" data-prompt="0" aria-pressed="false">Selamat menempuh hidup baru</button>
+                  <button class="wish-prompt" type="button" data-prompt="1" aria-pressed="false">Barakallahu lakuma</button>
+                  <button class="wish-prompt" type="button" data-prompt="2" aria-pressed="false">Selamat menikah</button>
+                  <button class="wish-prompt" type="button" data-prompt="3" aria-pressed="false">Pernikahan penuh berkah</button>
+                  <button class="wish-prompt" type="button" data-prompt="4" aria-pressed="false">Keluarga dalam lindungan Allah</button>
+                  <button class="wish-prompt" type="button" data-prompt="5" aria-pressed="false">Alf mabruuk</button>
+                  <button class="wish-prompt" type="button" data-prompt="6" aria-pressed="false">Pasangan saling melengkapi</button>
+                  <button class="wish-prompt" type="button" data-prompt="7" aria-pressed="false">Rumah tangga penuh kasih</button>
+                  <button class="wish-prompt" type="button" data-prompt="8" aria-pressed="false">Ikatan suci</button>
+                  <button class="wish-prompt" type="button" data-prompt="9" aria-pressed="false">Cinta hingga Jannah</button>
+                </div>
                 <textarea id="inPesan" name="pesan" rows="4" maxlength="500" placeholder="Tulis doa dan ucapan untuk kedua mempelai…"></textarea>
                 <span class="counter" id="counterPesan">0/500</span>
               </div>
@@ -301,7 +313,7 @@
   </button>
   <div class="toast" id="toast" role="status"></div>
   <noscript><p class="noscript">Aktifkan JavaScript untuk mengisi formulir ucapan dan kehadiran.</p></noscript>
-  <script type="module" src="/assets/js/app.js?v=ucapan-meta-align-146"></script>
+  <script type="module" src="/assets/js/app.js?v=ucapan-prompt-carousel-147"></script>
   <script type="module" src="/assets/js/footer.js?v=78"></script>
   <script defer src="/assets/js/reminder.js?v=24"></script>
   <script defer src="/assets/js/quick-actions.js?v=1"></script>

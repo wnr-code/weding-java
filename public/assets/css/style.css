@@ -757,6 +757,40 @@ body::before {
 }
 textarea { resize: vertical; min-height: 96px; }
 .counter { font-size: .68rem; color: var(--ink-soft); text-align: right; }
+.wish-prompt-list {
+  display: flex;
+  gap: .5rem;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  padding: .12rem .05rem .5rem;
+  margin: -.05rem 0 .1rem;
+  -webkit-overflow-scrolling: touch;
+}
+.wish-prompt {
+  flex: 0 0 auto;
+  max-width: min(78vw, 19rem);
+  border: 1px solid var(--gold-line);
+  border-radius: 999px;
+  background: #fffdf8;
+  color: var(--ink-soft);
+  padding: .58rem .85rem;
+  font: inherit;
+  font-size: .82rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  scroll-snap-align: start;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+}
+.wish-prompt[aria-pressed="true"], .wish-prompt:focus-visible {
+  border-color: var(--gold-deep);
+  background: #f4e6c3;
+  color: var(--ink);
+}
+.wish-prompt:focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .wish-prompt { transition: none; } }
 select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--gold-deep) 50%), linear-gradient(135deg, var(--gold-deep) 50%, transparent 50%); background-position: calc(100% - 18px) 52%, calc(100% - 13px) 52%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
 
 .pills { display: flex; flex-wrap: wrap; gap: .45rem; }

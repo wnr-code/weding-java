@@ -20,6 +20,10 @@ test('loader memiliki watchdog mandiri dan tidak menunggu semua aset', async () 
   assert.match(page, /SueLius_-_Wedding_Nasheed_Muhammad_Al_Muqit-320\.mp3/);
   assert.match(page, /ambient__petal--\$\{i % 2 \? "heart" : "flower"\}/);
   assert.match(app, /window\.__undanganSiap = true/);
+  assert.match(app, /const KUNCI_SESI_UNDANGAN =/);
+  assert.match(app, /simpanSesiUndangan\(\{ terbuka: true, scrollY:/);
+  assert.match(app, /bukaUndangan\(\{ posisiScroll: sesi\.scrollY \}\)/);
+  assert.match(app, /simpanMusik\(\);\s*const sesi = bacaSesiUndangan\(\)/);
   assert.match(app, /window\.__tutupLoaderUndangan\?\.\(\)/);
   assert.match(app, /musicFloat\?\.classList\.add\("is-visible"\)/);
   assert.match(app, /if \(hadiahFloat && hadiahTersedia\(\)\) hadiahFloat\.hidden = false/);

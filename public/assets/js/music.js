@@ -84,8 +84,15 @@ export class Music {
       this.el.preload = "auto";
       const mulaiPada = Math.max(0, Number(this.config.mulaiPada) || 0);
       this.el.loop = mulaiPada === 0;
-      const posisi = this.config.posisiAwal;
-      this.el.currentTime = Number.isFinite(posisi) && posisi > mulaiPada ? posisi : mulaiPada;
+      const posisi = Number.isFinite(this.config.posisiAwal) && this.config.posisiAwal > mulaiPada
+        ? this.config.posisiAwal
+        : mulaiPada;
+      const pulihkanPosisi = () => {
+        try { this.el.currentTime = posisi; }
+        catch { /* Media mobile mungkin belum siap disetel; mulai dari posisi default. */ }
+      };
+      if (this.el.readyState >= 1) pulihkanPosisi();
+      else this.el.addEventListener("loadedmetadata", pulihkanPosisi, { once: true });
       if (mulaiPada > 0) {
         this.el.addEventListener("ended", () => {
           this.el.currentTime = mulaiPada;

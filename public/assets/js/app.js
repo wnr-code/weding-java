@@ -956,6 +956,9 @@ function pasangMarqueeUcapan(id) {
     const distance = firstCopy.getBoundingClientRect().top - originals[0].getBoundingClientRect().top;
     jarakSiklus = distance;
     track.style.setProperty("--ucapan-marquee-end", `${-distance}px`);
+    // Kecepatan konstan yang pelan seperti credit film (10 px/detik), bukan
+    // durasi per kartu yang membuat daftar pendek/panjang terasa berubah-ubah.
+    track.style.animationDuration = `${Math.max(30_000, Math.ceil(distance * 100))}ms`;
   };
 
   document.addEventListener("visibilitychange", () => {ಟ್
@@ -1013,7 +1016,6 @@ function pasangMarqueeUcapan(id) {
     count.hidden = true;
     track.setAttribute("aria-live", "off");
     track.style.removeProperty("transform");
-    track.style.animationDuration = `${Math.max(28, originals.length * 15)}s`;
     track.style.removeProperty("--ucapan-marquee-end");
     originals.forEach((card) => {
       card.classList.remove("wish--terlihat");

@@ -16,10 +16,15 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   const app = await read('public/assets/js/app.js');
   const css = await read('public/assets/css/style.css');
   assert.match(page, /Ucapan terbaru mengalir ke atas/);
-  assert.match(page, /app\.js\?v=ucapan-card-open-129/);
-  assert.match(page, /style\.css\?v=ucapan-open-fix-143/);
+  assert.match(page, /app\.js\?v=ucapan-clickable-loop-130/);
+  assert.match(page, /style\.css\?v=ucapan-clickable-loop-144/);
   assert.match(app, /sinkronUcapan = pasangMarqueeUcapan\("carouselUcapan"\)/);
   assert.match(app, /wish-slot--marquee-copy/);
+  assert.match(app, /copy\.inert = false/);
+  assert.match(app, /card\.querySelector\("\.wish__reply-toggle"\)\?\.click\(\)/);
+  assert.match(css, /wish-slot--marquee-copy\[aria-hidden="true"\]\{pointer-events:auto\}/);
+  assert.match(css, /wish-slot--marquee-copy \.wish__front\{background:linear-gradient/);
+  assert.match(css, /wish__body>\.wish__reply-label\{grid-column:1\/-1;grid-row:3;white-space:nowrap\}/);
   assert.match(page, /Ketuk Jeda/);
   assert.match(css, /#carouselUcapan \.wish-carousel__track--running\{animation:ucapanMarqueeNaik/);
   assert.doesNotMatch(css, /#carouselUcapan \.wish-carousel__track\{[^}]*transform:none!important/);

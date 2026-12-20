@@ -554,17 +554,22 @@ function buatKartuUcapan(item, urutan) {
   top.append(nm, badge);
   body.append(labelKiriman("Ucapan & Doa", "doa"), top);
   const waktu = buatWaktuKiriman(item.created_at);
-  if (waktu) {
-    const meta = document.createElement("p");
-    meta.className = "wish__reply-label";
-    meta.append("Dikirim · ", waktu);
-    body.append(meta);
-  }
-  if (item.kota) {
-    const kota = document.createElement("p");
-    kota.className = "wish__city";
-    kota.textContent = `Asal: ${item.kota}`;
-    body.append(kota);
+  if (waktu || item.kota) {
+    const metaRow = document.createElement("div");
+    metaRow.className = "wish__meta-row";
+    if (item.kota) {
+      const kota = document.createElement("span");
+      kota.className = "wish__city";
+      kota.textContent = item.kota;
+      metaRow.append(kota);
+    }
+    if (waktu) {
+      const meta = document.createElement("span");
+      meta.className = "wish__reply-label";
+      meta.append("Dikirim ", waktu);
+      metaRow.append(meta);
+    }
+    body.append(metaRow);
   }
 
   if (teksPesan) {

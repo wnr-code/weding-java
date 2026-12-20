@@ -903,8 +903,16 @@ function pasangMarqueeUcapan(id) {
       const copy = card.cloneNode(true);
       copy.classList.add("wish-slot--marquee-copy");
       copy.setAttribute("aria-hidden", "true");
-      copy.inert = true;
+      copy.inert = false;
       copy.querySelectorAll("[id]").forEach((node) => node.removeAttribute("id"));
+      copy.querySelectorAll("button, a, input, textarea, select").forEach((node) => { node.tabIndex = -1; });
+      copy.addEventListener("click", (event) => {
+        const toggle = event.target.closest(".wish__reply-toggle");
+        if (!toggle) return;
+        event.preventDefault();
+        event.stopPropagation();
+        card.querySelector(".wish__reply-toggle")?.click();
+      });
       copies.append(copy);
     });
     const firstCopy = copies.firstElementChild;

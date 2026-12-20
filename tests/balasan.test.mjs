@@ -16,10 +16,24 @@ test('balasan stabil per ucapan dan bervariasi sesuai status kehadiran', () => {
   assert.equal(pilihBalasan({id: 'uji', kehadiran: 'constructor'}), pilihBalasan({id: 'uji', kehadiran: 'ragu'}));
 });
 
+test('sepuluh balasan pasangan dipilih stabil untuk ucapan umum dan RSVP kosong tetap dijawab', () => {
+  const teks = Array.from({ length: 100 }, (_, i) => pilihBalasan({
+    id: `template-${i}`, kehadiran: 'hadir', pesan: 'Salam hangat untuk kalian berdua.',
+  }));
+  assert.equal(new Set(teks).size, 10);
+  for (const kalimat of teks) {
+    assert.match(kalimat, /Terima kasih|جزاكم|جَزَاكُم|آمِين|Aamiin|بارك|بَارَكَ|شُكْرًا|الْحَمْدُ/);
+  }
+  assert.match(pilihBalasan({ id: 'kosong', kehadiran: 'hadir', pesan: '' }), /mengonfirmasi kehadiran|berkenan hadir/);
+});
+
 test('balasan menanggapi tema doa tanpa mengubah respon kehadiran', () => {
   const item = { id: 'uji', kehadiran: 'tidak_hadir' };
   const dasar = pilihBalasan(item);
-  assert.equal(pilihBalasan({ ...item, pesan: 'Pesan umum' }), dasar);
+  const umum = pilihBalasan({ ...item, pesan: 'Salam hangat untuk kalian berdua.' });
+  assert.notEqual(umum, dasar);
+  assert.match(umum, /Terima kasih|جزاكم|جَزَاكُم|آمِين|Aamiin|بارك|بَارَكَ|شُكْرًا|الْحَمْدُ/);
+  assert.equal(umum, pilihBalasan({ ...item, pesan: 'Salam hangat untuk kalian berdua.' }));
   const hasil = pilihBalasan({ ...item, pesan: 'Semoga sakinah mawaddah warahmah.' });
   assert.match(hasil, /keluarga yang penuh kasih sayang/);
   assert.match(hasil, /belum bisa bertemu/);
@@ -28,9 +42,8 @@ test('balasan menanggapi tema doa tanpa mengubah respon kehadiran', () => {
 test('doa pernikahan mengutamakan tema spesifik tanpa menebak status hadir', () => {
   const item = { id: 'uji-tema', kehadiran: 'tidak_hadir' };
   const dasar = pilihBalasan(item);
-  for (const pesan of ['Maaf tidak bisa hadir', 'Kopiannya rapi']) {
-    assert.equal(pilihBalasan({ ...item, pesan }), dasar);
-  }
+  assert.equal(pilihBalasan({ ...item, pesan: 'Maaf tidak bisa hadir' }), dasar);
+  assert.notEqual(pilihBalasan({ ...item, pesan: 'Kopiannya rapi' }), dasar);
   const hasil = pilihBalasan({ ...item, pesan: 'Happy wedding! Semoga sakinah dan langgeng.' });
   assert.match(hasil, /ketenteraman/);
   assert.doesNotMatch(hasil, /ucapan hangatnya/);
@@ -87,8 +100,9 @@ test('doa Barakallah didahulukan dari kata hadiah dan dibalas tanpa menebak gend
 
 test('penyangkalan dan kabar sensitif tidak memicu humor, doa tetap didahulukan', () => {
   const item = { id: 'konteks', kehadiran: 'tidak_hadir' };
-  for (const pesan of ['Saya tidak bawa kado, hanya titip doa', 'Nggak ngopi', 'Maaf, sedang sakit. Kopi menyusul.']) {
-    assert.equal(pilihBalasan({ ...item, pesan }), pilihBalasan(item));
+  assert.equal(pilihBalasan({ ...item, pesan: 'Maaf, sedang sakit. Kopi menyusul.' }), pilihBalasan(item));
+  for (const pesan of ['Saya tidak bawa kado, hanya titip doa', 'Nggak ngopi']) {
+    assert.doesNotMatch(pilihBalasan({ ...item, pesan }), /kopinya boleh pahit|daftar belanja|doanya tetap manis/i);
     assert.match(pilihBalasanHadiah(pesan), /Terima kasih atas tanda kasihnya/);
   }
   const pesan = 'Semoga akad lancar, kopinya nanti ya.';

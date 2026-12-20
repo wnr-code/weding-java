@@ -1,5 +1,18 @@
 import KATEGORI from "./balasan-kategori.js?v=smart-57";
 
+const BALASAN_UCAPAN = [
+  "آمِين يَا رَبَّ الْعَالَمِينَ. Terima kasih atas doa dan ucapan baiknya. Semoga Allah membalas segala kebaikan dengan keberkahan. 🤲",
+  "جَزَاكُمُ اللَّهُ خَيْرًا. Terima kasih atas doa dan restunya. Semoga kebahagiaan dan keberkahan juga senantiasa menyertai Anda. ❤️",
+  "Aamiin Allahumma Aamiin. Terima kasih telah ikut mendoakan perjalanan baru kami. Semoga Allah selalu menjaga kita dalam kebaikan.",
+  "بَارَكَ اللَّهُ فِيكُمْ. Terima kasih atas ucapan dan doa tulusnya. Mohon doa agar rumah tangga kami selalu diberkahi Allah SWT.",
+  "Aamiin, terima kasih banyak atas doa indahnya. Semoga Allah melimpahkan kebahagiaan, kesehatan, dan rezeki yang berkah untuk kita semua. 🤲",
+  "الْحَمْدُ لِلَّهِ. Terima kasih telah menjadi bagian dari kebahagiaan kami. Semoga Allah membalas doa baik dengan kebaikan yang berlipat ganda.",
+  "Aamiin Ya Rabbal Alamin. Terima kasih atas doa dan perhatiannya. Semoga Allah senantiasa menyatukan kita dalam ukhuwah dan kasih sayang.",
+  "شُكْرًا جَزِيلًا. Terima kasih atas ucapan dan doa terbaiknya. Mohon doa agar kami istiqamah membangun keluarga yang sakinah, mawaddah, warahmah.",
+  "Aamiin. Terima kasih atas doa tulusnya. Semoga segala doa baik kembali kepada Anda dan keluarga dengan keberkahan yang berlimpah.",
+  "جَزَاكُمُ اللَّهُ خَيْرًا كَثِيرًا. Dari kami berdua, terima kasih atas doa, ucapan, dan kasih sayangnya. Semoga Allah memberkahi kita semua. 🤍",
+];
+
 const BALASAN = {
   hadir: [
     "Terima kasih sudah mengonfirmasi kehadiran. Semoga perjalanan menuju acara lancar, aamiin.",
@@ -107,5 +120,11 @@ export function pilihBalasan({ id, created_at, nama, kehadiran, pesan }) {
       ? " Semoga Allah melimpahkan kebaikan untuk kita semua, aamiin." : "";
     return `${terimaKasih}${konteks} ${penutup}${doaTambahan}`;
   }
-  return kategoriPesan(pesan) ?? dasar;
+  const balasanKhusus = kategoriPesan(pesan);
+  if (balasanKhusus) return balasanKhusus;
+  const pesanTamu = String(pesan ?? "").trim();
+  if (pesanTamu && !KONTEKS_SENSITIF.test(normalisasi(pesanTamu))) {
+    return BALASAN_UCAPAN[(hash >>> 0) % BALASAN_UCAPAN.length];
+  }
+  return dasar;
 }

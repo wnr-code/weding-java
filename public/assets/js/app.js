@@ -4,7 +4,7 @@
  * ucapan/kehadiran, serta animasi ornamen.
  */
 
-import { pilihBalasan, pilihBalasanHadiah } from "./balasan.js?v=konteks-89";
+import { pilihBalasan, pilihBalasanHadiah } from "./balasan.js?v=ucapan-terima-kasih-90";
 import { AYAT_PERNIKAHAN } from "./ayat-pernikahan.js";
 import CONFIG from "./config.js?v=wedding-nasheed-118";
 import { injectOrnaments, icons } from "./ornament.js";

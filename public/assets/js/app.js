@@ -71,6 +71,19 @@ const W = CONFIG.waktu;
 const namaBapak = (p) => `${p.bapak}${p.bapakAlmarhum ? " (alm)" : ""}`;
 const igUrl = (p) => (p.instagram ? `https://instagram.com/${p.instagram.replace(/^@/, "")}` : "");
 
+const UCAPAN_TEMPLATE = [
+  "Selamat menempuh hidup baru! بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا. Semoga menjadi keluarga sakinah, mawaddah, warahmah. Aamiin. 🤲",
+  "بارك الله لكما! Semoga Allah memberkahi perjalanan cinta kalian dan menyatukan hingga ke Jannah-Nya. 💐",
+  "Selamat menikah! جَعَلَكُمَا اللَّهُ مِنَ السُّعَدَاءِ. Semoga selalu bahagia dan saling menguatkan dalam kebaikan.",
+  "مَا شَاءَ اللَّهُ تَبَارَكَ اللَّهُ. Semoga pernikahan ini menjadi awal perjalanan indah yang penuh cinta dan keberkahan. 🤍",
+  "Selamat membangun rumah tangga! رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا ذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ. Semoga keluarga selalu dalam lindungan Allah.",
+  "أَلْفُ مَبْرُوكٍ! Selamat atas pernikahannya. Semoga cinta tumbuh karena Allah dan berakhir dalam ridha-Nya. Aamiin. 🌹",
+  "Semoga menjadi pasangan yang saling melengkapi. خَيْرُكُمْ خَيْرُكُمْ لِأَهْلِهِ. Semoga selalu menjadi yang terbaik bagi keluarga.",
+  "بَارَكَ اللَّهُ لَكُمَا. Semoga setiap langkah rumah tangga dipenuhi kesabaran, kebahagiaan, rezeki yang berkah, dan kasih sayang.",
+  "Selamat atas ikatan suci ini! اللَّهُمَّ بَارِكْ لَهُمَا. Semoga Allah menjaga cinta kalian hingga maut memisahkan dan mempertemukan kembali di surga.",
+  "مَبْرُوكٌ عَلَى الزَّوَاجِ! Semoga menjadi keluarga yang sakinah, mawaddah, warahmah. Cinta karena Allah, bersama hingga Jannah. آمِين يَا رَبَّ الْعَالَمِينَ. 🤲",
+];
+
 const TAMU_KEY = "weding-java:tamu";
 function ambilTamu() {
   const p = new URLSearchParams(location.search);
@@ -1065,9 +1078,21 @@ function pasangFormUcapan() {
   if (pesan) pesan.maxLength = U.batasPesan || 500;
   if (nama) nama.maxLength = U.batasNama || 60;
 
+  const pilihanUcapan = $$(".wish-prompt", form);
   on(pesan, "input", () => {
     const c = $("#counterPesan");
     if (c) c.textContent = `${pesan.value.length}/${pesan.maxLength}`;
+    pilihanUcapan.forEach((pilihan) => pilihan.setAttribute("aria-pressed", "false"));
+  });
+  pilihanUcapan.forEach((pilihan) => {
+    on(pilihan, "click", () => {
+      const isiUcapan = UCAPAN_TEMPLATE[Number(pilihan.dataset.prompt)];
+      if (isiUcapan === undefined) return;
+      pesan.value = isiUcapan;
+      const c = $("#counterPesan");
+      if (c) c.textContent = `${pesan.value.length}/${pesan.maxLength}`;
+      pilihanUcapan.forEach((item) => item.setAttribute("aria-pressed", String(item === pilihan)));
+    });
   });
 
   on(form, "submit", async (e) => {

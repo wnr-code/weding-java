@@ -18,6 +18,7 @@ test('Pilihan ucapan menampilkan judul horizontal dan mengisi pesan lengkap', as
   assert.equal((page.match(/class="wish-prompt"/g) || []).length, 10);
   assert.match(page, /aria-label="Pilihan judul ucapan"/);
   assert.match(app, /const UCAPAN_TEMPLATE = \[/);
+  assert.match(app, /balasan\.js\?v=ucapan-matching-92/);
   assert.match(app, /pesan\.value = isiUcapan/);
   assert.match(app, /pilihan\.setAttribute\("aria-pressed"/);
   assert.match(css, /\.wish-prompt-list\s*\{[^}]*overflow-x:\s*auto/);
@@ -31,8 +32,8 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   assert.match(page, /Linimasa ini menampilkan ucapan, doa, serta konfirmasi kehadiran terbaru/);
   assert.match(page, /Gunakan tombol Jeda untuk menghentikan linimasa sementara/);
   assert.doesNotMatch(page, /Balasan dibuat otomatis/);
-  assert.match(page, /app\.js\?v=ucapan-couple-replies-148/);
-  assert.match(page, /style\.css\?v=ucapan-couple-replies-148/);
+  assert.match(page, /app\.js\?v=ucapan-context-replies-150/);
+  assert.match(page, /style\.css\?v=ucapan-context-replies-150/);
   assert.match(app, /sinkronUcapan = pasangMarqueeUcapan\("carouselUcapan"\)/);
   assert.match(app, /wish-slot--marquee-copy/);
   assert.match(app, /copy\.inert = false/);

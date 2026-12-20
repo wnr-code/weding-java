@@ -44,6 +44,7 @@ const normalisasi = (teks) => String(teks ?? "").normalize("NFKC")
 
 // Jangan bercanda ketika tamu sedang meminta maaf atau menyampaikan kabar duka.
 const KONTEKS_SENSITIF = /\b(?:maaf|berduka|meninggal|wafat|musibah|(?:sedang|lagi|masih) sakit|dirawat)\b/u;
+const UCAPAN_PERNIKAHAN = /\b(?:menikah|pernikahan|pengantin|mempelai|suami|istri|pasangan|cinta|bahagia|doa|mendoakan|berkah|keberkahan|sakinah|mawaddah|rahmah|keluarga|rumah tangga|aamiin|amiin|semoga|restu|ucapan|akad|jannah|hidup baru|ikatan suci|hari bahagia)\b|بارك الله|اللهم|مبارك|الزواج|مبروك|ألف/u;
 const PENYANGKALAN = /\b(?:tidak|tak|bukan|belum|jangan|tanpa|nggak|enggak|gak|ga|ngga|ndak|kagak|teu|henteu)\b/u;
 
 function kategoriPesan(pesan) {
@@ -74,17 +75,25 @@ function kategoriPesan(pesan) {
 const BALASAN_BARAKALLAH = "Aamiin, وَفِيكُمْ بَارَكَ اللَّهُ (wa fiikum baarakallaah) — semoga Allah juga melimpahkan keberkahan untuk yang mendoakan.";
 
 function doaBarakallah(pesan) {
-  const teks = String(pesan ?? "").normalize("NFKD").toLowerCase().replace(/\p{M}|ـ/gu, "").replace(/\s+/gu, " ");
-  return /بارك الله لك(?:ما)?(?:\s|[،,.!?]|$)|بارك عليكما|جمع بينكما في خير|\bba?araka?lla?ahu?\b/u.test(teks);
+  const bagian = String(pesan ?? "").normalize("NFKD").toLowerCase()
+    .split(/[،,.!?;:\n]+/u)
+    .map((klausa) => klausa.replace(/\p{M}|ـ/gu, "").replace(/\s+/gu, " ").trim())
+    .filter((klausa) => klausa && !PENYANGKALAN.test(normalisasi(klausa)));
+  const pola = /بارك الله لك(?:ما)?(?:\s|$)|بارك عليكما|جمع بينكما في خير|\bba?araka?lla?ahu?\b/u;
+  return bagian.some((klausa) => pola.test(klausa));
 }
 
 function temaPesan(pesan) {
   const teks = String(pesan ?? "").normalize("NFKC").toLowerCase().replace(/\s+/gu, " ");
   const arab = teks.replace(/\p{M}|ـ/gu, "");
-  if (/اجعل بيتهما بيتا مباركا|المودة والرحمة والسكينة/u.test(arab) || /baitahumaa baitan mubaarakan/u.test(teks)) {
+  const bagian = teks.split(/[.!?,;:\n]+|\b(?:tapi|tetapi|namun|melainkan)\b/u)
+    .map(normalisasi).filter((klausa) => klausa && !PENYANGKALAN.test(klausa));
+  const bagianArab = arab.split(/[.!?,;:\n]+/u).map(normalisasi).filter((klausa) => klausa);
+  if (bagianArab.some((klausa) => /اجعل بيتهما بيتا مباركا|المودة والرحمة والسكينة/u.test(klausa))
+    || bagian.some((klausa) => /baitahumaa baitan mubaarakan/u.test(klausa))) {
     return "Aamiin, semoga Allah membimbing kami membangun keluarga yang penuh kasih sayang dan ketenteraman.";
   }
-  return TEMA.find(([pola]) => pola.test(teks))?.[1];
+  return TEMA.find(([pola]) => bagian.some((klausa) => pola.test(klausa)))?.[1];
 }
 
 export function pilihBalasanHadiah(pesan, uji = false) {
@@ -123,7 +132,10 @@ export function pilihBalasan({ id, created_at, nama, kehadiran, pesan }) {
   const balasanKhusus = kategoriPesan(pesan);
   if (balasanKhusus) return balasanKhusus;
   const pesanTamu = String(pesan ?? "").trim();
-  if (pesanTamu && !KONTEKS_SENSITIF.test(normalisasi(pesanTamu))) {
+  const teksNormal = normalisasi(pesanTamu);
+  const teksArab = String(pesanTamu).normalize("NFKD").replace(/[\u064b-\u065f\u0670ـ]/gu, "");
+  if (pesanTamu && UCAPAN_PERNIKAHAN.test(`${teksNormal} ${teksArab}`)
+    && !KONTEKS_SENSITIF.test(teksNormal) && !PENYANGKALAN.test(teksNormal)) {
     return BALASAN_UCAPAN[(hash >>> 0) % BALASAN_UCAPAN.length];
   }
   return dasar;

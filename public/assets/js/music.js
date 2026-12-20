@@ -81,10 +81,23 @@ export class Music {
   async #startFile() {
     if (!this.el) {
       this.el = new Audio(this.config.berkas);
-      this.el.loop = true;
       this.el.preload = "auto";
+      const mulaiPada = Math.max(0, Number(this.config.mulaiPada) || 0);
+      this.el.loop = mulaiPada === 0;
       const posisi = this.config.posisiAwal;
-      if (Number.isFinite(posisi) && posisi > 0) this.el.currentTime = posisi;
+      this.el.currentTime = Number.isFinite(posisi) && posisi > mulaiPada ? posisi : mulaiPada;
+      if (mulaiPada > 0) {
+        this.el.addEventListener("ended", () => {
+          this.el.currentTime = mulaiPada;
+          this.el.play().then(() => {
+            this.playing = true;
+            this.#notify();
+          }).catch(() => {
+            this.playing = false;
+            this.#notify();
+          });
+        });
+      }
     }
     try {
       this.el.volume = this.baseVolume;

@@ -32,8 +32,8 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   assert.match(page, /Linimasa ini menampilkan ucapan, doa, serta konfirmasi kehadiran terbaru/);
   assert.match(page, /Gunakan tombol Jeda untuk menghentikan linimasa sementara/);
   assert.doesNotMatch(page, /Balasan dibuat otomatis/);
-  assert.match(page, /app\.js\?v=mobile-audit-161/);
-  assert.match(page, /style\.css\?v=mobile-audit-161/);
+  assert.match(page, /app\.js\?v=credits-smooth-162/);
+  assert.match(page, /style\.css\?v=credits-smooth-162/);
   assert.match(app, /sinkronUcapan = pasangMarqueeUcapan\("carouselUcapan"\)/);
   assert.match(app, /wish-slot--marquee-copy/);
   assert.match(app, /copy\.inert = false/);
@@ -61,6 +61,8 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   assert.match(app, /disclosure\.dispatchEvent\(new Event\("wish:reply-toggle"/);
   assert.match(app, /animasi\.currentTime =/);
   assert.match(app, /jarakSiklus = distance/);
+  assert.match(app, /Math\.max\(30_000, Math\.ceil\(distance \* 100\)\)/);
+  assert.doesNotMatch(app, /originals\.length \* 15/);
   assert.match(app, /if \(!originals\.length\) return/);
   assert.match(app, /wish__reply-disclosure/);
   assert.match(app, /aria-expanded/);

@@ -25,10 +25,18 @@ test('loader memiliki watchdog mandiri dan tidak menunggu semua aset', async () 
   assert.match(app, /if \(hadiahFloat && hadiahTersedia\(\)\) hadiahFloat\.hidden = false/);
   assert.match(app, /jalankanAman\("partikel", pasangPartikel\)/);
   assert.match(app, /jalankanAman\("animasi tampil", siapkanReveal\)/);
+  assert.match(app, /function jadwalkanRevealFailsafe\(\)/);
+  assert.match(app, /\.reveal:not\(\.is-in\).*classList\.add\("is-in"\)/s);
+  assert.match(app, /jadwalkanRevealFailsafe\(\);/);
   assert.match(app, /jalankanAman\("teks dan foto mempelai", isiTeks\)/);
   assert.match(app, /jalankanAman\("musik", pasangMusik\)/);
   assert.match(page, /src="\/assets\/img\/portrait-the-groom-v6\.jpg" data-bind-src="fotoPria"/);
   assert.match(page, /src="\/assets\/img\/mempelai-wanita-baru\.jpg" data-bind-src="fotoWanita"/);
+  assert.match(page, /id="gallery"[\s\S]*?foto-bersama-baru\.jpg[\s\S]*?mempelai-pria-baru\.jpg[\s\S]*?mempelai-wanita-baru\.jpg/);
+  assert.match(page, /id="invitedList"[\s\S]*?Keluarga Besar Pondok Pesantren Al-Waahidiyyah Randegan/);
+  const ucapan = await read('public/ucapan/index.html');
+  assert.match(ucapan, /<section class="section section--ucapan" id="ucapan">/);
+  assert.doesNotMatch(ucapan, /<section class="section section--ucapan" id="ucapan" hidden/);
   assert.match(page, /background-image:url\('\/assets\/img\/foto-bersama-baru\.jpg'\)/);
   assert.ok(app.indexOf('on($("#btnBuka")') < app.indexOf('jalankanAman("ornamen", injectOrnaments)'));
   assert.ok(app.indexOf('jalankanAman("teks dan foto mempelai", isiTeks)') < app.indexOf('jalankanAman("ornamen", injectOrnaments)'));

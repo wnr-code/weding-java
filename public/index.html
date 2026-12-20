@@ -28,7 +28,7 @@
   <link rel="apple-touch-icon" href="/assets/img/pwa/ukiran-emas-192.png" />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/great-vibes-latin-400-normal.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin-400-normal.woff2" crossorigin />
-  <link rel="stylesheet" href="assets/css/style.css?v=controls-restored-160" />
+  <link rel="stylesheet" href="assets/css/style.css?v=mobile-audit-161" />
   <!-- Tandai JS aktif lebih awal agar animasi tidak berkedip saat modul dimuat. -->
   <script>document.documentElement.classList.add("js");</script>
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -434,7 +434,20 @@
           <h2 class="section__title">Galeri</h2>
           <div class="divider" data-orn="divider" aria-hidden="true"></div>
         </header>
-        <div class="gallery" id="gallery"><!-- diisi app.js --></div>
+        <div class="gallery" id="gallery">
+          <button class="gallery__item reveal is-in" type="button" data-i="0" aria-label="Perbesar foto: Ja'far &amp; Iklimah">
+            <img src="/assets/img/foto-bersama-baru.jpg" alt="Ja'far &amp; Iklimah" loading="lazy" decoding="async" />
+            <span class="gallery__caption"><strong>Ja'far &amp; Iklimah</strong><span>Kebersamaan kami</span></span>
+          </button>
+          <button class="gallery__item reveal is-in" type="button" data-i="1" aria-label="Perbesar foto: Ja'far">
+            <img src="/assets/img/mempelai-pria-baru.jpg" alt="Ja'far" loading="lazy" decoding="async" />
+            <span class="gallery__caption"><strong>Ja'far</strong><span>Calon mempelai pria</span></span>
+          </button>
+          <button class="gallery__item reveal is-in" type="button" data-i="2" aria-label="Perbesar foto: Iklimah">
+            <img src="/assets/img/mempelai-wanita-baru.jpg" alt="Iklimah" loading="lazy" decoding="async" />
+            <span class="gallery__caption"><strong>Iklimah</strong><span>Calon mempelai wanita</span></span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -455,7 +468,13 @@
           <h2 class="section__title">Keluarga Besar</h2>
           <div class="divider" data-orn="divider" aria-hidden="true"></div>
         </header>
-        <ul class="invited reveal" id="invitedList"></ul>
+        <ul class="invited reveal is-in" id="invitedList">
+          <li>Keluarga Besar Pondok Pesantren Al-Waahidiyyah Randegan</li>
+          <li>Keluarga Besar Bapak H. Elon Dahlan (alm), Bandung</li>
+          <li>Keluarga Besar Bapak Sunaryo (alm), Ciamis</li>
+          <li>Keluarga Bapak Hadori (alm) dan Ibu Anah (almh), Culamega</li>
+          <li>Keluarga Bapak Syapari (alm) dan Ibu Siti (almh), Culamega</li>
+        </ul>
       </div>
     </section>
 
@@ -552,7 +571,7 @@
     </div>
   </noscript>
 
-  <script type="module" src="assets/js/app.js?v=controls-restored-160"></script>
+  <script type="module" src="assets/js/app.js?v=mobile-audit-161"></script>
 
   <script type="module" src="/assets/js/footer.js?v=78"></script>
   <script type="module" src="/assets/js/sheets.js"></script>

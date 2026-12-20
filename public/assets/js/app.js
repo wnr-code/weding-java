@@ -171,8 +171,7 @@ function isiTeks() {
 /* --------------------------------- Acara --------------------------------- */
 function renderAcara() {
   const box = $("#events");
-  if (!box) return;
-  box.innerHTML = CONFIG.acara
+  if (box) box.innerHTML = CONFIG.acara
     .map(
       (a) => `<article class="event reveal">
         <div class="event__icon">${icons[a.ikon] || icons.ring}</div>
@@ -1317,6 +1316,16 @@ function paksaTampil() {
   });
 }
 setTimeout(paksaTampil, 1600);
+function jadwalkanRevealFailsafe() {
+  // Pengaman terakhir untuk browser ponsel yang kehilangan callback IntersectionObserver.
+  // Biarkan animasi CSS berjalan, tetapi jangan biarkan konten tetap tersembunyi.
+  setTimeout(() => {
+    const main = $("#main");
+    if (!main || main.hidden) return;
+    $$(".reveal:not(.is-in)").forEach((el) => el.classList.add("is-in"));
+    $$(".divider:not(.is-in)").forEach((el) => el.classList.add("is-in"));
+  }, 5000);
+}
 
 /* ---------------------------- Partikel dekoratif -------------------------- */
 function pasangPartikel() {
@@ -1347,6 +1356,7 @@ function bukaUndangan({ mulaiMusik = true } = {}) {
   document.body.classList.remove("is-locked");
   if (main) main.hidden = false;
   if (dock) dock.hidden = false;
+  jadwalkanRevealFailsafe();
   const hadiahFloat = $("#hadiahFloat");
   if (hadiahFloat && hadiahTersedia()) hadiahFloat.hidden = false;
   const ucapanFloat = $("#ucapanFloat");

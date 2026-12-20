@@ -32,8 +32,8 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   assert.match(page, /Linimasa ini menampilkan ucapan, doa, serta konfirmasi kehadiran terbaru/);
   assert.match(page, /Gunakan tombol Jeda untuk menghentikan linimasa sementara/);
   assert.doesNotMatch(page, /Balasan dibuat otomatis/);
-  assert.match(page, /app\.js\?v=loader-failsafe-155/);
-  assert.match(page, /style\.css\?v=loader-failsafe-155/);
+  assert.match(page, /app\.js\?v=loader-fallback-visible-156/);
+  assert.match(page, /style\.css\?v=loader-fallback-visible-156/);
   assert.match(app, /sinkronUcapan = pasangMarqueeUcapan\("carouselUcapan"\)/);
   assert.match(app, /wish-slot--marquee-copy/);
   assert.match(app, /copy\.inert = false/);

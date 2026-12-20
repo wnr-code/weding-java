@@ -12,7 +12,9 @@ test('loader memiliki watchdog mandiri dan tidak menunggu semua aset', async () 
   assert.match(page, /DOMContentLoaded", \(\) => setTimeout\(tutup, 120\)/);
   assert.match(page, /setTimeout\(tutup, 4500\)/);
   assert.match(page, /if \(window\.__undanganSiap\) return/);
-  assert.match(page, /document\.getElementById\("cover"\)\?\.classList\.add\("is-open"\)/);
+  assert.match(page, /cover\?\.classList\.add\("is-open"\)/);
+  assert.match(page, /main\.querySelectorAll\("\.reveal, \.divider"\)\.forEach\(\(item\) => item\.classList\.add\("is-in"\)\)/);
+  assert.match(page, /requestAnimationFrame\(\(\) => window\.scrollTo\(0, 0\)\)/);
   assert.match(app, /window\.__undanganSiap = true/);
   assert.match(app, /window\.__tutupLoaderUndangan\?\.\(\)/);
   assert.ok(app.indexOf('on($("#btnBuka")') < app.indexOf('injectOrnaments();'));

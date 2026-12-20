@@ -18,7 +18,7 @@ test('balasan stabil per ucapan dan bervariasi sesuai status kehadiran', () => {
 
 test('sepuluh balasan pasangan dipilih stabil untuk ucapan umum dan RSVP kosong tetap dijawab', () => {
   const teks = Array.from({ length: 100 }, (_, i) => pilihBalasan({
-    id: `template-${i}`, kehadiran: 'hadir', pesan: 'Salam hangat untuk kalian berdua.',
+    id: `template-${i}`, kehadiran: 'hadir', pesan: 'Semoga perjalanan kalian penuh cinta dan kebaikan.',
   }));
   assert.equal(new Set(teks).size, 10);
   for (const kalimat of teks) {
@@ -30,10 +30,10 @@ test('sepuluh balasan pasangan dipilih stabil untuk ucapan umum dan RSVP kosong 
 test('balasan menanggapi tema doa tanpa mengubah respon kehadiran', () => {
   const item = { id: 'uji', kehadiran: 'tidak_hadir' };
   const dasar = pilihBalasan(item);
-  const umum = pilihBalasan({ ...item, pesan: 'Salam hangat untuk kalian berdua.' });
+  const umum = pilihBalasan({ ...item, pesan: 'Semoga perjalanan kalian penuh cinta dan kebaikan.' });
   assert.notEqual(umum, dasar);
   assert.match(umum, /Terima kasih|جزاكم|جَزَاكُم|آمِين|Aamiin|بارك|بَارَكَ|شُكْرًا|الْحَمْدُ/);
-  assert.equal(umum, pilihBalasan({ ...item, pesan: 'Salam hangat untuk kalian berdua.' }));
+  assert.equal(umum, pilihBalasan({ ...item, pesan: 'Semoga perjalanan kalian penuh cinta dan kebaikan.' }));
   const hasil = pilihBalasan({ ...item, pesan: 'Semoga sakinah mawaddah warahmah.' });
   assert.match(hasil, /keluarga yang penuh kasih sayang/);
   assert.match(hasil, /belum bisa bertemu/);
@@ -43,7 +43,8 @@ test('doa pernikahan mengutamakan tema spesifik tanpa menebak status hadir', () 
   const item = { id: 'uji-tema', kehadiran: 'tidak_hadir' };
   const dasar = pilihBalasan(item);
   assert.equal(pilihBalasan({ ...item, pesan: 'Maaf tidak bisa hadir' }), dasar);
-  assert.notEqual(pilihBalasan({ ...item, pesan: 'Kopiannya rapi' }), dasar);
+  assert.equal(pilihBalasan({ ...item, pesan: 'Kopiannya rapi' }), dasar);
+  assert.equal(pilihBalasan({ ...item, pesan: 'Semoga kalian tidak bahagia' }), dasar);
   const hasil = pilihBalasan({ ...item, pesan: 'Happy wedding! Semoga sakinah dan langgeng.' });
   assert.match(hasil, /ketenteraman/);
   assert.doesNotMatch(hasil, /ucapan hangatnya/);

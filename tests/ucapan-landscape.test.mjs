@@ -26,5 +26,5 @@ test('layout landscape hanya menargetkan kartu Ucapan & Doa, bukan Tanda Kasih',
   assert.match(css, /@media\(min-width:360px\) and \(max-width:599px\)/);
   assert.match(css, /#carouselUcapan \.wish-carousel__track \.wish__body\{display:grid;grid-template-columns/);
   assert.doesNotMatch(css, /#carouselHadiah \.wish-carousel__track/);
-  assert.match(page, /style\.css\?v=ucapan-couple-replies-148/);
+  assert.match(page, /style\.css\?v=ucapan-context-replies-150/);
 });

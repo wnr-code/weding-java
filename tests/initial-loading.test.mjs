@@ -11,7 +11,15 @@ test('loader memiliki watchdog mandiri dan tidak menunggu semua aset', async () 
   assert.match(page, /window\.__tutupLoaderUndangan = tutup/);
   assert.match(page, /DOMContentLoaded", \(\) => setTimeout\(tutup, 120\)/);
   assert.match(page, /setTimeout\(tutup, 4500\)/);
-  assert.doesNotMatch(page, /__undanganSiap|main\.hidden = false|querySelectorAll\("\.reveal, \.divider"\)/);
+  assert.match(page, /if \(window\.__undanganSiap\) return/);
+  assert.match(page, /main\.hidden = false/);
+  assert.match(page, /document\.getElementById\("musicToggle"\)\?\.classList\.add\("is-visible"\)/);
+  assert.match(page, /if \(hadiah\) hadiah\.hidden = false/);
+  assert.match(page, /if \(ucapan\) ucapan\.hidden = false/);
+  assert.match(page, /window\.__startFallbackMusicUndangan = async/);
+  assert.match(page, /SueLius_-_Wedding_Nasheed_Muhammad_Al_Muqit-320\.mp3/);
+  assert.match(page, /ambient__petal--\$\{i % 2 \? "heart" : "flower"\}/);
+  assert.match(app, /window\.__undanganSiap = true/);
   assert.match(app, /window\.__tutupLoaderUndangan\?\.\(\)/);
   assert.match(app, /musicFloat\?\.classList\.add\("is-visible"\)/);
   assert.match(app, /if \(hadiahFloat && hadiahTersedia\(\)\) hadiahFloat\.hidden = false/);

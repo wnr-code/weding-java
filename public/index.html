@@ -28,7 +28,7 @@
   <link rel="apple-touch-icon" href="/assets/img/pwa/ukiran-emas-192.png" />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/great-vibes-latin-400-normal.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin-400-normal.woff2" crossorigin />
-  <link rel="stylesheet" href="assets/css/style.css?v=full-init-158" />
+  <link rel="stylesheet" href="assets/css/style.css?v=controls-restored-160" />
   <!-- Tandai JS aktif lebih awal agar animasi tidak berkedip saat modul dimuat. -->
   <script>document.documentElement.classList.add("js");</script>
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -146,6 +146,69 @@
         <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 7.5 12 13l9-5.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
         <span>Buka Undangan</span>
       </button>
+      <script>
+        document.getElementById("btnBuka")?.addEventListener("click", () => {
+          if (window.__undanganSiap) return;
+          const main = document.getElementById("main");
+          const cover = document.getElementById("cover");
+          const dock = document.getElementById("dock");
+          document.body.classList.remove("is-locked");
+          if (main) {
+            main.hidden = false;
+            main.querySelectorAll(".reveal, .divider").forEach((item) => item.classList.add("is-in"));
+          }
+          if (dock) dock.hidden = false;
+          document.getElementById("musicToggle")?.classList.add("is-visible");
+          const hadiah = document.getElementById("hadiahFloat");
+          const ucapan = document.getElementById("ucapanFloat");
+          if (hadiah) hadiah.hidden = false;
+          if (ucapan) ucapan.hidden = false;
+          cover?.classList.add("is-open");
+          const particles = document.getElementById("particles");
+          if (particles && !matchMedia("(prefers-reduced-motion: reduce)").matches && !particles.childElementCount) {
+            for (let i = 0; i < 14; i++) {
+              const petal = document.createElement("span");
+              petal.className = `ambient__petal ambient__petal--${i % 2 ? "heart" : "flower"}`;
+              petal.textContent = i % 2 ? "♥" : "✿";
+              petal.style.setProperty("--x", `${5 + (i * 37) % 90}%`);
+              petal.style.setProperty("--delay", `${-i * 2.7}s`);
+              petal.style.setProperty("--duration", `${19 + i % 7}s`);
+              particles.append(petal);
+            }
+          }
+          window.__tutupLoaderUndangan?.();
+          window.__startFallbackMusicUndangan?.();
+          requestAnimationFrame(() => window.scrollTo(0, 0));
+          setTimeout(() => { if (cover) cover.hidden = true; }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 60 : 1050);
+        });
+        (() => {
+          let audio;
+          const tombolMusik = "#musicToggle, #musicToggleCover";
+          const sinkron = (aktif) => document.querySelectorAll(tombolMusik).forEach((button) => {
+            button.setAttribute("aria-pressed", String(aktif));
+          });
+          window.__startFallbackMusicUndangan = async () => {
+            if (window.__undanganSiap) return;
+            if (!audio) {
+              audio = new Audio("/assets/audio/SueLius_-_Wedding_Nasheed_Muhammad_Al_Muqit-320.mp3");
+              audio.preload = "none";
+              audio.volume = .65;
+              const mulaiDariEmpat = () => { try { if (audio.currentTime < 4) audio.currentTime = 4; } catch {} };
+              audio.addEventListener("loadedmetadata", mulaiDariEmpat, { once: true });
+              audio.addEventListener("ended", async () => {
+                try { mulaiDariEmpat(); await audio.play(); sinkron(true); } catch { sinkron(false); }
+              });
+            }
+            try { await audio.play(); sinkron(true); }
+            catch { sinkron(false); }
+          };
+          document.addEventListener("click", async (event) => {
+            if (window.__undanganSiap || !event.target.closest?.(tombolMusik)) return;
+            if (audio && !audio.paused) { audio.pause(); sinkron(false); }
+            else await window.__startFallbackMusicUndangan();
+          }, true);
+        })();
+      </script>
     </div>
 
     <a href="/ucapan/#hadiah" class="ucapan-float hadiah-float" id="hadiahFloat" data-ucapan-link aria-label="Tanda Kasih" hidden>
@@ -489,7 +552,7 @@
     </div>
   </noscript>
 
-  <script type="module" src="assets/js/app.js?v=full-init-158"></script>
+  <script type="module" src="assets/js/app.js?v=controls-restored-160"></script>
 
   <script type="module" src="/assets/js/footer.js?v=78"></script>
   <script type="module" src="/assets/js/sheets.js"></script>

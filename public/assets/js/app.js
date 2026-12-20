@@ -9,6 +9,7 @@ import { AYAT_PERNIKAHAN } from "./ayat-pernikahan.js";
 import CONFIG from "./config.js?v=wedding-nasheed-118";
 import { injectOrnaments, icons } from "./ornament.js";
 import { Music } from "./music.js?v=nasheed-cut-103";
+import { teksWaktuKiriman } from "./waktu-kiriman.js?v=relative-time-1";
 import * as api from "./api.js?v=audit-29";
 
 /* Tandai bahwa JS aktif: elemen beranimasi baru disembunyikan lewat kelas ini. */
@@ -517,18 +518,23 @@ function buatCentangPengirim() {
   return centang;
 }
 
-const formatWaktuKiriman = new Intl.DateTimeFormat("id-ID", {
-  timeZone: "Asia/Jakarta", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
-});
+function perbaruiWaktuKiriman() {
+  document.querySelectorAll("time.wish__time[datetime]").forEach((waktu) => {
+    waktu.textContent = teksWaktuKiriman(waktu.dateTime);
+  });
+}
 function buatWaktuKiriman(iso) {
   if (!iso) return null;
   const tanggal = new Date(iso);
   if (!Number.isFinite(tanggal.getTime())) return null;
   const waktu = document.createElement("time");
+  waktu.className = "wish__time";
   waktu.dateTime = tanggal.toISOString();
-  waktu.textContent = `${formatWaktuKiriman.format(tanggal)} WIB`;
+  waktu.textContent = teksWaktuKiriman(tanggal);
   return waktu;
 }
+
+setInterval(perbaruiWaktuKiriman, 60_000);
 
 const POLA_URL_UCAPAN = /(?:https?:\/\/|www\.)\S+|\b(?:[a-z0-9-]+\.)+(?:com|net|org|id|edu|gov|info|biz|app|site|xyz)(?:\/\S*)?/giu;
 function teksUcapanTanpaUrl(teks) {
@@ -579,7 +585,7 @@ function buatKartuUcapan(item, urutan) {
     if (waktu) {
       const meta = document.createElement("span");
       meta.className = "wish__reply-label";
-      meta.append("Dikirim ", waktu);
+      meta.append(waktu);
       metaRow.append(meta);
     }
     body.append(metaRow);

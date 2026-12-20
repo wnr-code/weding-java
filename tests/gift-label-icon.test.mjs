@@ -23,5 +23,5 @@ test('nama pengirim tanda kasih selalu di bawah label dan tampil lebih spesial d
   assert.match(css, /\.wish--hadiah \.wish__kind--hadiah \{ display: flex; width: fit-content; \}/);
   assert.match(css, /\.wish--hadiah \.wish__name \{[^}]*font-family: "Cormorant Garamond", serif;[^}]*color: var\(--gold-deep\)/);
   assert.match(html, /app\.js\?v=nasheed-cut-127/);
-  assert.match(html, /style\.css\?v=ucapan-swipe-smooth-139/);
+  assert.match(html, /style\.css\?v=ucapan-landscape-preview-141/);
 });

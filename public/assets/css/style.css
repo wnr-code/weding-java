@@ -1753,9 +1753,33 @@ body:not(.page-ucapan) .hadiah-float { bottom: calc(var(--dock-h) + 8.5rem + env
 @media(prefers-reduced-motion:reduce){#carouselUcapan .wish-carousel__track--running{animation:none!important}}
 
 /* Kartu marquee dibuat lebih ringkas, tetapi tinggi mengikuti isi agar pesan utuh. */
-#carouselUcapan .wish-carousel__track>.wish-slot{width:min(88%,440px);height:auto;min-height:0}
+#carouselUcapan .wish-carousel__track>.wish-slot{width:min(96%,720px);height:auto;min-height:0}
 #carouselUcapan .wish-carousel__track .wish__front{height:auto;min-height:0;padding:.82rem .82rem 3rem;overflow:visible;overflow-wrap:anywhere}
 #carouselUcapan .wish-carousel__track .wish__body,
 #carouselUcapan .wish-carousel__track .wish__msg,
 #carouselUcapan .wish-carousel__track .wish__reply{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal}
-@media(max-width:380px){#carouselUcapan .wish-carousel__track>.wish-slot{width:91%}#carouselUcapan .wish-carousel__track .wish__front{padding:.72rem .7rem 2.8rem}}
+@media(max-width:380px){#carouselUcapan .wish-carousel__track>.wish-slot{width:96%}#carouselUcapan .wish-carousel__track .wish__front{padding:.72rem .7rem 2.8rem}}
+/* Pratinjau kartu Ucapan & Doa versi landscape; kartu Tanda Kasih tidak tersentuh. */
+@media(min-width:360px) and (max-width:599px){
+  #carouselUcapan .wish-carousel__track .wish__front{grid-template-columns:44px minmax(0,1fr);column-gap:.65rem;padding:.75rem .75rem 2.55rem}
+  #carouselUcapan .wish-carousel__track .wish__avatar{width:42px;height:42px}
+  #carouselUcapan .wish-carousel__track .wish__body{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:.7rem;align-items:start}
+  #carouselUcapan .wish-carousel__track .wish__body>.wish__kind,
+  #carouselUcapan .wish-carousel__track .wish__body>.wish__top{grid-column:1/-1}
+  #carouselUcapan .wish-carousel__track .wish__body>.wish__reply-label{grid-column:1;grid-row:3}
+  #carouselUcapan .wish-carousel__track .wish__body>.wish__city{grid-column:1;grid-row:4}
+  #carouselUcapan .wish-carousel__track .wish__body>.wish__msg{grid-column:2;grid-row:3/5;align-self:center;margin-top:0;font-size:.87rem;line-height:1.48}
+  #carouselUcapan .wish-carousel__track .wish__body>.wish__reaction{grid-column:2;grid-row:5}
+}
+@media(min-width:600px){
+  #carouselUcapan .wish-carousel__track>.wish-slot{width:min(96%,720px)}
+  #carouselUcapan .wish-carousel__track .wish__front{grid-template-columns:56px minmax(0,1fr);column-gap:1rem;padding:1rem 1.15rem 2.7rem}
+  #carouselUcapan .wish-carousel__track .wish__avatar{width:52px;height:52px}
+  #carouselUcapan .wish-carousel__track .wish__body{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:1.35rem;align-items:start}
+  #carouselUcapan .wish-carousel__track .wish__body>.wish__kind,
+  #carouselUcapan .wish-carousel__track .wish__body>.wish__top{grid-column:1/-1}
+  #carouselUcapan .wish-carousel__track .wish__body>.wish__reply-label{grid-column:1;grid-row:3}
+  #carouselUcapan .wish-carousel__track .wish__body>.wish__city{grid-column:1;grid-row:4}
+  #carouselUcapan .wish-carousel__track .wish__body>.wish__msg{grid-column:2;grid-row:3/5;align-self:center;margin-top:0}
+  #carouselUcapan .wish-carousel__track .wish__body>.wish__reaction{grid-column:2;grid-row:5}
+}

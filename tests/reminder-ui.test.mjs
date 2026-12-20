@@ -21,8 +21,10 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(page, /id="reminder-test-panel"[^>]*hidden/);
   assert.match(page, /id="reminder-pwa-card"[^>]*hidden/);
   assert.match(page, /id="reminder-pwa-controls" hidden/);
-  assert.match(js, /const isPwa = matchMedia\('\(display-mode: standalone\)'\)\.matches/);
-  assert.match(js, /if \(!button \|\| !status \|\| !isPwa\) return/);
+  assert.match(js, /if \(pwaControls\) pwaControls\.hidden = false/);
+  assert.doesNotMatch(js, /!isPwa\) return/);
+  assert.match(js, /Notification\.permission === 'granted'/);
+  assert.match(js, /Pengingat aktif di browser ini/);
   assert.match(page, /data-pwa-install hidden>Pasang PWA/);
   const footer = page.slice(page.indexOf('<footer'), page.indexOf('</footer>') + '</footer>'.length);
   assert.doesNotMatch(footer, /data-pwa-install/);
@@ -36,9 +38,9 @@ test("pengingat tidak mengambil tempat di desain undangan dan dapat dites dari d
   assert.match(css, /\.reminder-float\{position:fixed/);
   assert.match(css, /@keyframes reminderBellRing/);
   assert.match(page, /<details class="reminder-guide">/);
-  assert.match(page, /Izin PWA/);
+  assert.match(page, /Izin notifikasi browser/);
   assert.match(page, /Notifikasi lebih andal melalui PWA/);
-  assert.match(js, /Anda akan menerima pengingat menjelang acara\. Ja'far Shiddik & Iklimah Adawiyah\./);
+  assert.match(js, /Aktifkan pengingat acara di browser ini/);
   assert.match(page, /Pasang undangan, lalu aktifkan pengingat di aplikasinya/);
   assert.match(js, /Notification\.permission === 'default'/);
   assert.match(js, /guide\.open = true/);

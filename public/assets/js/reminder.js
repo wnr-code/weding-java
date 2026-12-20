@@ -16,9 +16,8 @@
   dialog?.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
   const voiceToggle = document.querySelector('#reminder-voice');
   const pwaControls = document.querySelector('#reminder-pwa-controls');
-  const isPwa = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  if (pwaControls) pwaControls.hidden = !isPwa;
-  if (!button || !status || !isPwa) return;
+  if (pwaControls) pwaControls.hidden = false;
+  if (!button || !status) return;
   const voiceKey = 'wedding:reminder-voice:v1';
   try { voiceToggle.checked = localStorage.getItem(voiceKey) === 'on'; } catch { /* Preferensi hanya tersimpan bila browser mengizinkan. */ }
   voiceToggle.addEventListener('change', () => { try { localStorage.setItem(voiceKey, voiceToggle.checked ? 'on' : 'off'); } catch { /* TTS tetap berjalan untuk sesi ini. */ } });
@@ -33,14 +32,19 @@
   }
   async function update() {
     try {
-      const sub = await loadSubscription();
+      const mendukungPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+      button.disabled = !mendukungPush;
+      const sub = mendukungPush ? await loadSubscription() : null;
       button.textContent = sub ? 'Matikan pengingat' : 'Aktifkan pengingat';
       testPanel.hidden = !sub;
-      if (sub) setStatus(latestPushMessage || 'Pengingat aktif. Jadwal berikutnya mengikuti hitung mundur acara.');
+      if (sub) setStatus(latestPushMessage || 'Pengingat aktif di browser ini. Jadwal berikutnya mengikuti hitung mundur acara.');
+      else if (!mendukungPush) setStatus('Browser ini belum mendukung notifikasi push. Coba Chrome terbaru atau pasang PWA.');
       else {
         const keyResponse = await fetch('/api/reminders/key');
         if (!keyResponse.ok) { button.disabled = true; setStatus('Pengingat otomatis sedang disiapkan dan belum bisa diaktifkan.'); }
-        else setStatus("Anda akan menerima pengingat menjelang acara. Ja'far Shiddik & Iklimah Adawiyah.");
+        else if (Notification.permission === 'granted') setStatus('Izin notifikasi browser sudah aktif. Tekan Aktifkan pengingat untuk mendaftarkan perangkat ini.');
+        else if (Notification.permission === 'denied') setStatus('Notifikasi diblokir oleh setelan browser. Izinkan notifikasi situs ini, lalu aktifkan pengingat.');
+        else setStatus("Aktifkan pengingat acara di browser ini. Izin notifikasi akan diminta saat tombol ditekan.");
       }
     } catch { button.disabled = true; setStatus('Browser ini atau layanan pengingat belum mendukung notifikasi push.'); }
   }

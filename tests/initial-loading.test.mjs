@@ -17,6 +17,12 @@ test('loader memiliki watchdog mandiri dan tidak menunggu semua aset', async () 
   assert.match(page, /requestAnimationFrame\(\(\) => window\.scrollTo\(0, 0\)\)/);
   assert.match(app, /window\.__undanganSiap = true/);
   assert.match(app, /window\.__tutupLoaderUndangan\?\.\(\)/);
-  assert.ok(app.indexOf('on($("#btnBuka")') < app.indexOf('injectOrnaments();'));
+  assert.match(app, /jalankanAman\("teks dan foto mempelai", isiTeks\)/);
+  assert.match(app, /jalankanAman\("musik", pasangMusik\)/);
+  assert.match(page, /src="\/assets\/img\/portrait-the-groom-v6\.jpg" data-bind-src="fotoPria"/);
+  assert.match(page, /src="\/assets\/img\/mempelai-wanita-baru\.jpg" data-bind-src="fotoWanita"/);
+  assert.match(page, /background-image:url\('\/assets\/img\/foto-bersama-baru\.jpg'\)/);
+  assert.ok(app.indexOf('on($("#btnBuka")') < app.indexOf('jalankanAman("ornamen", injectOrnaments)'));
+  assert.ok(app.indexOf('jalankanAman("teks dan foto mempelai", isiTeks)') < app.indexOf('jalankanAman("ornamen", injectOrnaments)'));
   assert.match(css, /\.loader \{[^}]*transition: opacity \.35s ease, visibility \.35s/s);
 });

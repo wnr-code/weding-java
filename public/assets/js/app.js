@@ -19,6 +19,10 @@ document.documentElement.classList.add("js");
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 const on = (node, ev, fn, opt) => node && node.addEventListener(ev, fn, opt);
+const jalankanAman = (nama, fn) => {
+  try { return fn(); }
+  catch (error) { console.error(`Inisialisasi ${nama} gagal:`, error); return undefined; }
+};
 
 const mediaGerak = window.matchMedia("(prefers-reduced-motion: reduce)");
 const kurangiGerak = () => mediaGerak.matches;
@@ -1479,13 +1483,12 @@ async function tampilkanTandaKasih(sinkron) {
 
 /* --------------------------------- Inisialisasi -------------------------- */
 function mulai() {
-  // Pasang interaksi buka sampul sebelum inisialisasi opsional lain agar tidak terkunci jika ada galat.
+  // Pasang interaksi buka sampul lebih dulu; setiap subsistem berikutnya gagal terpisah.
   on($("#btnBuka"), "click", () => bukaUndangan());
-  if (location.hash === "#salam") bukaUndangan();
+  jalankanAman("teks dan foto mempelai", isiTeks);
+  jalankanAman("ornamen", injectOrnaments);
   const rujukanAyat = $("a[data-bind='ayatSumber']");
   if (rujukanAyat) rujukanAyat.href = `https://quran.cgs.my.id/#/surah/${ayat.surah}/${ayat.nomor}`;
-  injectOrnaments();
-  isiTeks();
   const personalisasi = (href) => {
     const url = new URL(href, location.origin);
     if (namaTamu) url.searchParams.set("to", namaTamu);
@@ -1519,20 +1522,20 @@ function mulai() {
   if (ajakanUcapan) ajakanUcapan.hidden = U.aktif === false;
   $$(".loader__ring svg").forEach((s) => s.classList.add("spin-slow"));
 
-  renderAcara();
-  renderGaleri();
-  pasangLightbox();
-  pasangFotoSpesial();
-  pasangHitungMundur();
-  pasangKalender();
-  pasangPeta();
-  pasangMusik();
-  pasangPartikel();
-  pasangGulir();
-  siapkanReveal();
+  jalankanAman("acara", renderAcara);
+  jalankanAman("galeri", renderGaleri);
+  jalankanAman("lightbox", pasangLightbox);
+  jalankanAman("foto mempelai", pasangFotoSpesial);
+  jalankanAman("hitung mundur", pasangHitungMundur);
+  jalankanAman("kalender", pasangKalender);
+  jalankanAman("peta", pasangPeta);
+  jalankanAman("musik", pasangMusik);
+  jalankanAman("partikel", pasangPartikel);
+  jalankanAman("navigasi gulir", pasangGulir);
+  jalankanAman("animasi tampil", siapkanReveal);
+  jalankanAman("status gulir", perbaruiGulir);
 
-  perbaruiGulir();
-
+  if (location.hash === "#salam") jalankanAman("buka undangan dari tautan", () => bukaUndangan());
   window.__undanganSiap = true;
   window.__tutupLoaderUndangan?.();
 }

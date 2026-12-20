@@ -28,7 +28,7 @@
   <link rel="apple-touch-icon" href="/assets/img/pwa/ukiran-emas-192.png" />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/great-vibes-latin-400-normal.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin-400-normal.woff2" crossorigin />
-  <link rel="stylesheet" href="assets/css/style.css?v=loader-fallback-visible-156" />
+  <link rel="stylesheet" href="assets/css/style.css?v=boot-recover-157" />
   <!-- Tandai JS aktif lebih awal agar animasi tidak berkedip saat modul dimuat. -->
   <script>document.documentElement.classList.add("js");</script>
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -218,7 +218,7 @@
         <article class="person reveal">
           <div class="person__photo">
             <div class="frame frame--groom">
-              <img data-bind-src="fotoPria" alt="Foto Dikdik Ja'far Shiddik" loading="lazy" decoding="async" />
+              <img src="/assets/img/portrait-the-groom-v6.jpg" data-bind-src="fotoPria" alt="Foto Dikdik Ja'far Shiddik" loading="lazy" decoding="async" />
               <span class="frame__shine" aria-hidden="true"></span>
             </div>
             <div class="person__badge" data-orn="star4" aria-hidden="true"></div>
@@ -246,7 +246,7 @@
         <article class="person reveal">
           <div class="person__photo">
             <div class="frame">
-              <img data-bind-src="fotoWanita" alt="Foto Risva Iklimah Adawiyah" loading="lazy" decoding="async" />
+              <img src="/assets/img/mempelai-wanita-baru.jpg" data-bind-src="fotoWanita" alt="Foto Risva Iklimah Adawiyah" loading="lazy" decoding="async" />
               <span class="frame__shine" aria-hidden="true"></span>
             </div>
             <div class="person__badge" data-orn="star4" aria-hidden="true"></div>
@@ -277,8 +277,8 @@
         </header>
 
         <figure class="split reveal" id="splitFoto" role="button" tabindex="0" aria-label="Perbesar foto kebersamaan">
-          <div class="split__half split__half--l" aria-hidden="true"></div>
-          <div class="split__half split__half--r" aria-hidden="true"></div>
+          <div class="split__half split__half--l" style="background-image:url('/assets/img/foto-bersama-baru.jpg')" aria-hidden="true"></div>
+          <div class="split__half split__half--r" style="background-image:url('/assets/img/foto-bersama-baru.jpg')" aria-hidden="true"></div>
           <span class="split__seam" aria-hidden="true"></span>
           <figcaption class="split__cap">
             <strong class="script" data-bind="pasanganScript">Ja'far &amp; Iklimah</strong>
@@ -506,7 +506,7 @@
     </div>
   </noscript>
 
-  <script type="module" src="assets/js/app.js?v=loader-fallback-visible-156"></script>
+  <script type="module" src="assets/js/app.js?v=boot-recover-157"></script>
 
   <script type="module" src="/assets/js/footer.js?v=78"></script>
   <script type="module" src="/assets/js/sheets.js"></script>

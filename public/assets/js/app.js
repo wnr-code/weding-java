@@ -1199,6 +1199,15 @@ function sinkronMusik() {
 }
 
 const KUNCI_MUSIK = `undangan:musik:${CONFIG.musik.berkas}`;
+const KUNCI_SESI_UNDANGAN = `undangan:sesi:${CONFIG.meta.url}`;
+const bacaSesiUndangan = () => {
+  try { return JSON.parse(sessionStorage.getItem(KUNCI_SESI_UNDANGAN)) ?? {}; }
+  catch { return {}; }
+};
+const simpanSesiUndangan = (nilai) => {
+  try { sessionStorage.setItem(KUNCI_SESI_UNDANGAN, JSON.stringify(nilai)); }
+  catch { /* Sesi tetap berjalan meski penyimpanan dinonaktifkan. */ }
+};
 const bacaMusik = () => {
   try { return JSON.parse(sessionStorage.getItem(KUNCI_MUSIK)) ?? {}; }
   catch { return {}; }
@@ -1240,7 +1249,11 @@ function pasangMusik() {
 
   // Audio berkas berjalan dalam loop native, termasuk saat tab di latar.
   if (CONFIG.musik.berkas) {
-    window.addEventListener("pagehide", () => simpanMusik());
+    window.addEventListener("pagehide", () => {
+      simpanMusik();
+      const sesi = bacaSesiUndangan();
+      if (sesi.terbuka) simpanSesiUndangan({ ...sesi, scrollY: Math.max(0, window.scrollY) });
+    });
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) simpanMusik();
       else cobaLanjutkan();
@@ -1346,9 +1359,10 @@ function pasangPartikel() {
 
 /* ----------------------------- Buka undangan ----------------------------- */
 let sudahDibuka = false;
-function bukaUndangan({ mulaiMusik = true } = {}) {
+function bukaUndangan({ mulaiMusik = true, posisiScroll = 0 } = {}) {
   if (sudahDibuka) return;
   sudahDibuka = true;
+  simpanSesiUndangan({ terbuka: true, scrollY: Math.max(0, Number(posisiScroll) || 0) });
 
   const cover = $("#cover");
   const main = $("#main");
@@ -1375,7 +1389,7 @@ function bukaUndangan({ mulaiMusik = true } = {}) {
 
   setTimeout(() => {
     if (cover) cover.hidden = true;
-    window.scrollTo(0, 0);
+    window.scrollTo(0, Math.max(0, Number(posisiScroll) || 0));
     siapkanReveal();
     perbaruiGulir();
     setTimeout(paksaTampil, 900);
@@ -1547,7 +1561,12 @@ function mulai() {
   jalankanAman("animasi tampil", siapkanReveal);
   jalankanAman("status gulir", perbaruiGulir);
 
-  if (location.hash === "#salam") jalankanAman("buka undangan dari tautan", () => bukaUndangan());
+  if (location.hash === "#salam") {
+    jalankanAman("buka undangan dari tautan", () => bukaUndangan());
+  } else {
+    const sesi = bacaSesiUndangan();
+    if (sesi.terbuka) jalankanAman("pulihkan undangan setelah muat ulang", () => bukaUndangan({ posisiScroll: sesi.scrollY }));
+  }
   window.__undanganSiap = true;
   window.__tutupLoaderUndangan?.();
 }

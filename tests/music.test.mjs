@@ -11,6 +11,25 @@ test('musik undangan memakai berkas Arab dari Drive dan asetnya tersedia', async
   assert.ok((await stat(new URL('../public/assets/audio/SueLius_-_Wedding_Nasheed_Muhammad_Al_Muqit-320.mp3', import.meta.url))).size > 1_000_000);
 });
 
+test('Musik memulihkan posisi setelah metadata siap pada browser mobile', async (t) => {
+  const asli = globalThis.Audio;
+  const listeners = {};
+  t.after(() => { if (asli === undefined) delete globalThis.Audio; else globalThis.Audio = asli; });
+  globalThis.Audio = class {
+    readyState = 0;
+    paused = true;
+    currentTime = 0;
+    addEventListener(type, handler) { listeners[type] = handler; }
+    play() { this.paused = false; return Promise.resolve(); }
+    pause() { this.paused = true; }
+  };
+  const musik = new Music({ berkas: '/assets/audio/test.mp3', posisiAwal: 123, mulaiPada: 4 });
+  assert.equal(await musik.start(), true);
+  assert.equal(musik.el.currentTime, 0);
+  listeners.loadedmetadata();
+  assert.equal(musik.el.currentTime, 123);
+});
+
 test('Musik: menolak autoplay, mencoba lagi dengan audio yang sama, dan tetap mengulang', async (t) => {
   let percobaan = 0;
   const asli = globalThis.Audio;
@@ -18,6 +37,7 @@ test('Musik: menolak autoplay, mencoba lagi dengan audio yang sama, dan tetap me
   t.after(() => { if (asli === undefined) delete globalThis.Audio; else globalThis.Audio = asli; });
   globalThis.Audio = class {
     paused = true;
+    readyState = 1;
     currentTime = 0;
     addEventListener(type, handler) { if (type === 'ended') ended = handler; }
     play() {

@@ -28,7 +28,7 @@
   <link rel="apple-touch-icon" href="/assets/img/pwa/ukiran-emas-192.png" />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/great-vibes-latin-400-normal.woff2" crossorigin />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-latin-400-normal.woff2" crossorigin />
-  <link rel="stylesheet" href="assets/css/style.css?v=loader-failsafe-155" />
+  <link rel="stylesheet" href="assets/css/style.css?v=loader-fallback-visible-156" />
   <!-- Tandai JS aktif lebih awal agar animasi tidak berkedip saat modul dimuat. -->
   <script>document.documentElement.classList.add("js");</script>
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -152,10 +152,15 @@
           document.body.classList.remove("is-locked");
           const main = document.getElementById("main");
           const dock = document.getElementById("dock");
-          if (main) main.hidden = false;
+          const cover = document.getElementById("cover");
+          if (main) {
+            main.hidden = false;
+            main.querySelectorAll(".reveal, .divider").forEach((item) => item.classList.add("is-in"));
+          }
           if (dock) dock.hidden = false;
-          document.getElementById("cover")?.classList.add("is-open");
+          cover?.classList.add("is-open");
           window.__tutupLoaderUndangan?.();
+          requestAnimationFrame(() => window.scrollTo(0, 0));
         });
       </script>
     </div>
@@ -501,7 +506,7 @@
     </div>
   </noscript>
 
-  <script type="module" src="assets/js/app.js?v=loader-failsafe-155"></script>
+  <script type="module" src="assets/js/app.js?v=loader-fallback-visible-156"></script>
 
   <script type="module" src="/assets/js/footer.js?v=78"></script>
   <script type="module" src="/assets/js/sheets.js"></script>

@@ -1534,15 +1534,17 @@ function mulai() {
   perbaruiGulir();
 
   const loader = $("#loader");
+  let loaderDitutup = false;
   const tutupLoader = () => {
+    if (loaderDitutup) return;
+    loaderDitutup = true;
     loader?.classList.add("is-done");
-    setTimeout(() => { if (loader) loader.hidden = true; }, 800);
+    setTimeout(() => { if (loader) loader.hidden = true; }, 350);
   };
-  if (document.readyState === "complete") setTimeout(tutupLoader, 350);
-  else window.addEventListener("load", () => setTimeout(tutupLoader, 350), { once: true });
-
-  // Pengaman: bila aset lambat, tetap buka setelah 4 detik.
-  setTimeout(tutupLoader, 4000);
+  // Penutup hanya menunggu DOM dan inisialisasi antarmuka, bukan semua gambar/asset.
+  requestAnimationFrame(() => setTimeout(tutupLoader, 100));
+  // Pengaman untuk perangkat yang lambat menjalankan animasi frame.
+  setTimeout(tutupLoader, 1800);
 }
 
 if (document.readyState === "loading") {

@@ -15,7 +15,9 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   const page = await read('public/ucapan/index.html');
   const app = await read('public/assets/js/app.js');
   const css = await read('public/assets/css/style.css');
-  assert.match(page, /Ucapan terbaru mengalir ke atas/);
+  assert.match(page, /Linimasa ini menampilkan ucapan, doa, serta konfirmasi kehadiran terbaru/);
+  assert.match(page, /Gunakan tombol Jeda untuk menghentikan linimasa sementara/);
+  assert.doesNotMatch(page, /Balasan dibuat otomatis/);
   assert.match(page, /app\.js\?v=ucapan-meta-align-146/);
   assert.match(page, /style\.css\?v=ucapan-meta-align-146/);
   assert.match(app, /sinkronUcapan = pasangMarqueeUcapan\("carouselUcapan"\)/);
@@ -25,7 +27,7 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   assert.match(css, /wish-slot--marquee-copy\[aria-hidden="true"\]\{pointer-events:auto\}/);
   assert.match(css, /wish-slot--marquee-copy \.wish__front\{background:linear-gradient/);
   assert.match(css, /wish__body>\.wish__meta-row\{grid-column:1\/-1;grid-row:3;display:flex/);
-  assert.match(page, /Ketuk Jeda/);
+  assert.match(page, /Gunakan tombol Jeda/);
   assert.match(css, /#carouselUcapan \.wish-carousel__track--running\{animation:ucapanMarqueeNaik/);
   assert.doesNotMatch(css, /#carouselUcapan \.wish-carousel__track\{[^}]*transform:none!important/);
   assert.match(css, /@keyframes ucapanMarqueeNaik\{from\{transform:translateY\(0\)\}to\{transform:translateY\(var\(--ucapan-marquee-end,-50%\)\)\}\}/);

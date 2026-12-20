@@ -17,7 +17,7 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   const css = await read('public/assets/css/style.css');
   assert.match(page, /Ucapan terbaru mengalir ke atas/);
   assert.match(page, /app\.js\?v=nasheed-cut-127/);
-  assert.match(page, /style\.css\?v=ucapan-swipe-smooth-139/);
+  assert.match(page, /style\.css\?v=ucapan-landscape-preview-141/);
   assert.match(app, /sinkronUcapan = pasangMarqueeUcapan\("carouselUcapan"\)/);
   assert.match(app, /wish-slot--marquee-copy/);
   assert.match(page, /Ketuk Jeda/);
@@ -42,7 +42,10 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   assert.match(app, /reply\.hidden = true/);
   assert.match(css, /\.wish__reply-toggle/);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{#carouselUcapan \.wish-carousel__track--running\{animation:none!important\}\}/);
-  assert.match(css, /#carouselUcapan \.wish-carousel__track>.wish-slot\{width:min\(88%,440px\);height:auto;min-height:0\}/);
+  assert.match(css, /#carouselUcapan \.wish-carousel__track>.wish-slot\{width:min\(96%,720px\);height:auto;min-height:0\}/);
+  assert.match(css, /@media\(min-width:360px\) and \(max-width:599px\)\{\s*#carouselUcapan \.wish-carousel__track \.wish__front\{grid-template-columns:44px/);
+  assert.match(css, /@media\(min-width:600px\)\{\s*#carouselUcapan \.wish-carousel__track>.wish-slot\{width:min\(96%,720px\)\}/);
+  assert.doesNotMatch(css, /#carouselHadiah \.wish-carousel__track>.wish-slot\{width:min\(96%,720px\)/);
   assert.match(css, /overflow-wrap:anywhere;word-break:normal/);
   assert.match(css, /touch-action:pan-x pinch-zoom;transform:none;user-select:none/);
   assert.doesNotMatch(css, /#carouselUcapan[^}]*line-clamp/);

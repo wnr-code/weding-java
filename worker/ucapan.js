@@ -15,6 +15,12 @@ export const BATAS = Object.freeze({
 });
 
 const KEHADIRAN = new Set(["hadir", "tidak_hadir", "ragu"]);
+const POLA_URL = /(?:[a-z][a-z0-9+.-]*:\/\/|www\.)\S+|\b(?:[a-z0-9-]+\.)+(?:com|net|org|id|edu|gov|info|biz|app|site|xyz)(?:\/\S*)?/giu;
+
+/** Hapus tautan dari teks publik; konten ucapan lainnya tetap ditampilkan. */
+export function sembunyikanUrl(teks) {
+  return bersihkanTeks(String(teks ?? "").replace(POLA_URL, ""), { barisBaru: true });
+}
 
 /** Buang karakter kendali, rapikan spasi. */
 export function bersihkanTeks(nilai, { barisBaru = false } = {}) {
@@ -71,7 +77,7 @@ export function validasiUcapan(input) {
   if (jumlah > BATAS.tamuMax) jumlah = BATAS.tamuMax;
   if (kehadiran === "hadir" && jumlah < 1) jumlah = 1;
 
-  const pesan = bersihkanTeks(input.pesan, { barisBaru: true });
+  const pesan = sembunyikanUrl(input.pesan);
   if (pesan.length > BATAS.pesanMax) {
     return { ok: false, status: 422, pesan: `Ucapan maksimal ${BATAS.pesanMax} karakter.` };
   }

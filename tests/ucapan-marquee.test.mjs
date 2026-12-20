@@ -16,8 +16,8 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   const app = await read('public/assets/js/app.js');
   const css = await read('public/assets/css/style.css');
   assert.match(page, /Ucapan terbaru mengalir ke atas/);
-  assert.match(page, /app\.js\?v=nasheed-cut-127/);
-  assert.match(page, /style\.css\?v=ucapan-landscape-preview-141/);
+  assert.match(page, /app\.js\?v=ucapan-card-open-129/);
+  assert.match(page, /style\.css\?v=ucapan-open-fix-143/);
   assert.match(app, /sinkronUcapan = pasangMarqueeUcapan\("carouselUcapan"\)/);
   assert.match(app, /wish-slot--marquee-copy/);
   assert.match(page, /Ketuk Jeda/);
@@ -27,9 +27,13 @@ test('Linimasa Ucapan memakai ticker vertikal yang dapat dijeda dan menghormati 
   assert.match(app, /controls\.hidden = originals\.length === 0/);
   assert.match(app, /track\.children\.length > 0/);
   assert.match(app, /stage\.addEventListener\("pointerdown"/);
+  assert.match(app, /const tombol = Boolean\(event\.target\.closest\("button, a, input, textarea, select"\)\)/);
+  assert.match(app, /animasi\.pause\(\);\s*sentuhanMarquee = \{[^;]*, tombol \};/);
+  assert.match(app, /if \(tombol\) setTimeout\(lanjut, 140\)/);
+  assert.match(app, /window\.addEventListener\("pointerup", lanjutkanSetelahGeser, true\)/);
   assert.match(app, /stage\.addEventListener\("pointermove"/);
-  assert.match(app, /stage\.addEventListener\("pointerup"/);
-  assert.match(app, /stage\.addEventListener\("pointercancel"/);
+  assert.match(app, /window\.addEventListener\("pointerup", lanjutkanSetelahGeser, true\)/);
+  assert.match(app, /window\.addEventListener\("pointercancel", lanjutkanSetelahGeser, true\)/);
   assert.match(app, /fokusKeyboard = false/);
   assert.match(app, /focused = fokusKeyboard/);
   assert.match(app, /stage\.addEventListener\("wish:reply-toggle", \(\) => requestAnimationFrame\(sinkronSalinan\)\)/);
